@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>FormFlow Help</title>
+  <?!= include('Styles') ?>
+</head>
+<body>
+  <div class="dialog">
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-play-circle"></i> Getting started</span></div>
+      <div class="section-content">
+        <ol>
+          <li>Link your Google Form to this spreadsheet: in Google Forms open the <strong>Responses</strong> tab, click
+            <strong>Link to Sheets</strong> and choose this spreadsheet. Responses arrive in a sheet such as
+            <em>Form Responses 1</em>.</li>
+          <li>Open <strong>Extensions &gt; FormFlow &gt; Open FormFlow</strong>. The sidebar shows the linked form, its
+            status and response count.</li>
+          <li>Click a feature card to set it up. FormFlow asks for permission the first time a feature needs to run
+            automatically (form-submit, edit or scheduled triggers).</li>
+        </ol>
+        <p class="muted">If several forms send responses here, pick the one FormFlow works with in Settings or in the
+          sidebar's response sheet list.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-copy"></i> Copy Down Formulas</span></div>
+      <div class="section-content">
+        <p>Google Forms adds each response as a new row, so formulas you typed next to the responses do not reach new
+          rows. FormFlow copies them for you.</p>
+        <ol>
+          <li>In the response sheet, type your formulas into row 2 in the empty columns to the right of the answers
+            (for example H2 and I2).</li>
+          <li>Choose <strong>Formula Tools &gt; Setup Copy Down</strong> (select H2:I2 first to fill the range in), or
+            click <strong>Copy Down Formulas</strong> in the sidebar, and save the rule.</li>
+          <li>Every new response gets the same formulas, with relative references adjusted to its row
+            (<code>=B2*2</code> becomes <code>=B9*2</code> in row 9). Cells that hold typed values are never
+            overwritten.</li>
+          <li><strong>Test Formulas</strong> applies the rules to the latest response row. <strong>Fill rows</strong>
+            (in the rule list) adds the formulas to existing rows that do not have them yet.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-stop-circle"></i> Form Limiter</span></div>
+      <div class="section-content">
+        <ol>
+          <li>Choose <strong>Form Limiter &gt; Setup Limits</strong> and pick a response count, a closing date and
+            time, or both (the form closes at whichever comes first).</li>
+          <li>The closing time uses the spreadsheet's time zone (File &gt; Settings).</li>
+          <li>Optionally enter the message people see once the form is closed.</li>
+          <li>When a limit is reached FormFlow turns off <em>Accepting responses</em> and emails you (Settings lets you
+            change the address or turn emails off, and add an early warning such as 90% full).</li>
+          <li><strong>Check Status</strong> shows the form's state and closes it right away if a limit is already due.
+            Use <strong>Reopen form</strong> in the sidebar to accept responses again.</li>
+        </ol>
+        <p class="muted">Responses that arrive at the same moment as the last allowed one can still be accepted, so a
+          count limit can be exceeded by one or two responses.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-link"></i> Prefill Generator</span></div>
+      <div class="section-content">
+        <ol>
+          <li>Create a sheet whose first row contains question titles exactly as they appear in the form (for example
+            <em>Name</em>, <em>Email</em>, <em>Department</em>), with one person per row below.</li>
+          <li>Choose <strong>Generate Prefill Links</strong>, pick the sheet and click <strong>Generate Links</strong>.
+            To use only part of a sheet type a data range such as <em>A5:D30</em> (title row included) and an output
+            column such as <em>F</em>; to do only some rows, select them and click <strong>Selected Rows Only</strong>.</li>
+          <li>FormFlow writes a personal link for each row into a <strong>Prefilled Link</strong> column, or the column
+            you chose. Send the links with your favourite mail merge.</li>
+        </ol>
+        <p>Supported questions: short answer, paragraph, multiple choice, dropdown, checkboxes (separate several
+          choices with commas), linear scale, date, date &amp; time and time. Choice values must match the form's
+          options. Columns that are not questions are ignored.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-list"></i> Dynamic Options</span></div>
+      <div class="section-content">
+        <ol>
+          <li>Put the choices in a column, for example <em>Options!A2:A</em>.</li>
+          <li>In the sidebar open <strong>Dynamic Options</strong>, choose a multiple-choice, checkbox or dropdown
+            question and enter the range (with its sheet name).</li>
+          <li>FormFlow replaces the question's choices with the range's values (blanks and duplicates are skipped)
+            and updates them whenever you edit the range. <strong>Update All Now</strong> refreshes every linked
+            question.</li>
+        </ol>
+        <p class="muted">Changes made by formulas or other scripts do not fire edit triggers; use Update All Now after
+          them. Choices that jump to a section lose that setting when they are replaced.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-chart-bar"></i> Analytics Summary</span></div>
+      <div class="section-content">
+        <p>Shows responses today, in the last 7 and 30 days, a 14-day chart and a weekday chart, all read from the
+          Timestamp column of the response sheet, plus the state of your limits and other FormFlow rules.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-magic"></i> Formula templates for Copy Down</span></div>
+      <div class="section-content">
+        <p>Type one of these into row 2 (adjust the column letters to your sheet), then set up copy down for it.</p>
+        <p><strong>Response number</strong></p>
+        <pre>=ROW()-1</pre>
+        <p><strong>Reference ID such as R-0007</strong></p>
+        <pre>="R-"&amp;TEXT(ROW()-1,"0000")</pre>
+        <p><strong>Quiz percentage</strong> (score in column C, out of 20)</p>
+        <pre>=IF(C2="","",C2/20)</pre>
+        <p><strong>Pass or fail</strong> (percentage in column D)</p>
+        <pre>=IF(D2="","",IF(D2&gt;=0.7,"Pass","Fail"))</pre>
+        <p><strong>Full name</strong> (first name in B, last name in C)</p>
+        <pre>=TRIM(B2&amp;" "&amp;C2)</pre>
+        <p><strong>Days since the response was submitted</strong></p>
+        <pre>=IF(A2="","",INT(NOW()-A2))</pre>
+        <p><strong>Email domain</strong> (email in column B)</p>
+        <pre>=IFERROR(REGEXEXTRACT(B2,"@(.+)$"),"")</pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span><i class="fas fa-clipboard-list"></i> Limit templates</span></div>
+      <div class="section-content">
+        <ul>
+          <li><strong>Event registration:</strong> Response count 50, message "Registration is full. Thank you for your
+            interest!"</li>
+          <li><strong>Assignment deadline:</strong> Date &amp; time, Friday 5:00 PM, message "The deadline has passed."</li>
+          <li><strong>Limited offer:</strong> Both, 100 responses or Sunday 11:59 PM, whichever comes first.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="form-actions" style="margin-top: 0;">
+      <button class="btn" onclick="closeDialog()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    function closeDialog() {
+      google.script.host.close();
+    }
+  </script>
+</body>
+</html>

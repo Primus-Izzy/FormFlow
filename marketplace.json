@@ -1,0 +1,86 @@
+{
+  "name": "FormFlow",
+  "tagline": "Copy down formulas, limit responses and prefill Google Forms from Sheets",
+  "shortDescription": "Automate the Google Sheet your form responds to: copy formulas to new responses, close forms at a limit or time, create prefilled links and sync choices from a range.",
+  "description": "FormFlow adds the missing automation to Google Forms response sheets. It works in the spreadsheet your form sends its responses to and needs no setup beyond linking the form.\n\nCopy Down Formulas: type your formulas once in row 2 next to the answers and FormFlow copies them into every new response row, with references adjusted to that row. Typed values are never overwritten, and older rows can be filled in one click.\n\nForm Limiter: close the form after a number of responses, at a date and time in the spreadsheet's time zone, or whichever comes first. Choose the message people see when it is closed, get an email when it closes and an optional early warning, and reopen it from the sidebar.\n\nPrefill Generator: turn a list of people into personal prefilled form links, one per row, written to a Prefilled Link column or to the column you choose; use the whole sheet, a data range or only the selected rows. Dynamic Options keeps multiple-choice, checkbox and dropdown questions in sync with a sheet range.\n\nA dashboard shows responses per day and weekday from the response sheet, and the sidebar lists your rules and recent activity. Everything runs in your Google account: no external servers, no tracking.",
+  "category": "Office applications",
+  "features": [
+    "Copy formulas into every new form response row, with references adjusted to the row",
+    "Fill existing response rows that are missing the formulas",
+    "Close a form after a number of responses, at a date and time, or both",
+    "Custom message when the form is closed, email when it closes, optional early warning",
+    "Prefilled form links for a whole sheet, a data range or the selected rows, written to the column you choose",
+    "Sync multiple-choice, checkbox and dropdown options from a sheet range",
+    "Response analytics: today, last 7 and 30 days, daily and weekday charts",
+    "Settings, help with formula templates, rule lists and an activity log in the sidebar"
+  ],
+  "howToUse": [
+    "Link your Google Form to a spreadsheet: in Google Forms open Responses and click Link to Sheets.",
+    "In the spreadsheet choose Extensions > FormFlow > Open FormFlow.",
+    "To copy formulas, type them in row 2 next to the answers, select them and choose Formula Tools > Setup Copy Down.",
+    "To limit responses, choose Form Limiter > Setup Limits and enter a response count, a closing time or both.",
+    "To create prefilled links, put question titles in the first row of a block of cells with one person per row, choose Generate Prefill Links, pick the sheet and click Generate Links (optionally with a data range and an output column).",
+    "To sync choices, open Dynamic Options in the sidebar, pick a question and enter the range that holds the options.",
+    "Open Analytics Summary to see response trends, and Settings to choose where notifications go."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/forms",
+      "why": "Open the Google Form linked to the spreadsheet to read its title, questions and response count, close or reopen it, set its closed message, update question choices and build prefilled links."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Show the FormFlow menu, sidebar and dialogs in Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.scriptapp",
+      "why": "Create the triggers that run when a form response arrives, when an options range is edited and at a form's closing time."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Email the user (or the address they set) when FormFlow closes a form or a form is almost full."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Read the response sheet and the sheets the user picks, and write copied formulas and prefilled links, only in the spreadsheet where FormFlow is used."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Use the user's email address as the default recipient of notifications."
+    }
+  ],
+  "dataUse": [
+    "FormFlow reads the response sheet, the sheets the user selects for prefilled links and options, and the Google Form linked to the spreadsheet.",
+    "Rules, settings, a 20-entry activity log and daily submission counts are stored in the spreadsheet's document properties (Apps Script PropertiesService) inside the user's Google account.",
+    "FormFlow writes only what the user asks for: formulas and prefilled links in the spreadsheet, and the form's accepting-responses setting, closed message and question choices.",
+    "Notification emails (form title, response count and links) are sent from the user's account with MailApp to the address the user chooses.",
+    "No data is sent outside Google. FormFlow has no server and no analytics or tracking.",
+    "The sidebar and dialogs load a font from Google Fonts and an icon stylesheet from cdnjs.cloudflare.com; no spreadsheet or form data is included in these requests."
+  ],
+  "externalServices": [
+    {
+      "host": "fonts.googleapis.com",
+      "why": "Inter font stylesheet loaded by the sidebar and dialogs (static file, no user data sent)."
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "why": "Inter font files referenced by that stylesheet (static files, no user data sent)."
+    },
+    {
+      "host": "cdnjs.cloudflare.com",
+      "why": "Font Awesome icon stylesheet loaded by the sidebar and dialogs (static file, no user data sent)."
+    }
+  ],
+  "keywords": [
+    "google forms",
+    "form responses",
+    "copy down formulas",
+    "form limiter",
+    "close form automatically",
+    "response limit",
+    "prefilled links",
+    "dynamic choices",
+    "dropdown options from sheet",
+    "form analytics"
+  ]
+}

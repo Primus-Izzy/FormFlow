@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>FormFlow Settings</title>
+  <?!= include('Styles') ?>
+</head>
+<body>
+  <div class="dialog">
+    <div id="notice" class="notice alert" role="status"></div>
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <div>Loading settings...</div>
+    </div>
+
+    <form id="settingsForm" style="display: none;">
+      <div class="section">
+        <div class="section-header"><span><i class="fas fa-envelope"></i> Notifications</span></div>
+        <div class="section-content">
+          <label class="check-row">
+            <input type="checkbox" id="notifyOnClose">
+            <span>Email me when FormFlow closes a form because a limit was reached</span>
+          </label>
+          <div class="form-group">
+            <label class="form-label" for="notificationEmail">Notification email</label>
+            <input type="email" class="form-control" id="notificationEmail" maxlength="200">
+            <div class="help-text" id="emailHelp">Leave blank to use your own address.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="warnAtPercent">Warn when a response limit is this full (%)</label>
+            <input type="number" class="form-control" id="warnAtPercent" min="0" max="99" step="1">
+            <div class="help-text">For response-count limits: one email when this share of the limit is reached. 0 turns the warning off.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><span><i class="fas fa-table"></i> Response sheet</span></div>
+        <div class="section-content">
+          <div class="form-group">
+            <label class="form-label" for="responseSheet">Sheet FormFlow works with</label>
+            <select class="form-control" id="responseSheet"></select>
+            <div class="help-text">Only needed when several forms send responses to this spreadsheet. Automatic uses the active response sheet, or the first one.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions" style="margin: 0 0 20px;">
+        <button type="button" class="btn btn-outline" onclick="closeDialog()">Close</button>
+        <button type="submit" class="btn" id="saveButton"><i class="fas fa-save"></i> Save Settings</button>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><span><i class="fas fa-robot"></i> Automations in this spreadsheet</span></div>
+        <div class="section-content">
+          <div id="automationList"></div>
+          <p class="muted" style="margin-top: 8px;">FormFlow adds these triggers when you set up a feature and removes them when no rule needs them.</p>
+          <div style="margin-top: 12px;">
+            <button type="button" class="btn btn-danger btn-sm btn-auto" id="removeAllButton" onclick="askRemoveAll()">Remove all FormFlow rules</button>
+            <div id="confirmRemove" style="display: none; margin-top: 10px;">
+              <div class="alert alert-warning">This deletes every copy-down rule, limit, dynamic option link and FormFlow trigger in this spreadsheet. Your forms and sheet data are not changed.</div>
+              <button type="button" class="btn btn-outline btn-sm btn-auto" onclick="cancelRemoveAll()">Keep everything</button>
+              <button type="button" class="btn btn-danger btn-sm btn-auto" onclick="removeAll(this)">Yes, remove all rules</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="muted" id="versionInfo"></p>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('settingsForm').addEventListener('submit', saveSettingsForm);
+      loadSettings();
+    });
+
+    function loadSettings() {
+      google.script.run
+        .withSuccessHandler(renderSettings)
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').innerHTML =
+            '<div class="alert alert-error">Could not load settings: ' + escapeHtml(errorText(error)) + '</div>';
+        })
+        .getSettingsData();
+    }
+
+    function renderSettings(data) {
+      const settings = data.settings;
+      document.getElementById('notifyOnClose').checked = !!settings.notifyOnClose;
+      document.getElementById('notificationEmail').value = settings.notificationEmail || '';
+      document.getElementById('notificationEmail').placeholder = data.defaultEmail || 'you@example.com';
+      document.getElementById('emailHelp').textContent = data.defaultEmail
+        ? 'Leave blank to use your own address (' + data.defaultEmail + ').'
+        : 'Leave blank to use your own address.';
+      document.getElementById('warnAtPercent').value = settings.warnAtPercent || 0;
+
+      const select = document.getElementById('responseSheet');
+      const options = ['<option value="">Automatic' + (data.activeResponseSheet ? ' (' + escapeHtml(data.activeResponseSheet) + ')' : '') + '</option>']
+        .concat(data.formSheets.map(name =>
+          `<option value="${escapeHtml(name)}"${name === settings.responseSheet ? ' selected' : ''}>${escapeHtml(name)}</option>`));
+      select.innerHTML = options.join('');
+      select.disabled = data.formSheets.length === 0;
+
+      document.getElementById('automationList').innerHTML = data.automations.length
+        ? data.automations.map(label => '<div class="activity-item"><i class="fas fa-check" style="color: #34a853;"></i> ' + escapeHtml(label) + '</div>').join('')
+        : '<div class="empty-small">No FormFlow triggers are installed in this spreadsheet.</div>';
+      document.getElementById('versionInfo').textContent = 'FormFlow ' + data.version + ' · Spreadsheet time zone: ' + data.timeZone;
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('settingsForm').style.display = 'block';
+    }
+
+    function saveSettingsForm(e) {
+      e.preventDefault();
+      const button = document.getElementById('saveButton');
+      button.disabled = true;
+      const settings = {
+        notifyOnClose: document.getElementById('notifyOnClose').checked,
+        notificationEmail: document.getElementById('notificationEmail').value.trim(),
+        warnAtPercent: Number(document.getElementById('warnAtPercent').value || 0),
+        responseSheet: document.getElementById('responseSheet').value
+      };
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showNotice(errorText(error), 'error');
+        })
+        .saveSettings(settings);
+    }
+
+    function askRemoveAll() {
+      document.getElementById('confirmRemove').style.display = 'block';
+      document.getElementById('removeAllButton').style.display = 'none';
+    }
+
+    function cancelRemoveAll() {
+      document.getElementById('confirmRemove').style.display = 'none';
+      document.getElementById('removeAllButton').style.display = 'inline-flex';
+    }
+
+    function removeAll(button) {
+      button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          button.disabled = false;
+          cancelRemoveAll();
+          showNotice(result.message, 'success');
+          loadSettings();
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          showNotice(errorText(error), 'error');
+        })
+        .removeAllAutomations();
+    }
+
+    function closeDialog() {
+      google.script.host.close();
+    }
+
+    function showNotice(message, type) {
+      const notice = document.getElementById('notice');
+      notice.className = 'notice alert alert-' + (type || 'info');
+      notice.textContent = message;
+      notice.style.display = 'block';
+      notice.scrollIntoView({ block: 'nearest' });
+    }
+
+    function errorText(error) {
+      return (error && error.message) || String(error);
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

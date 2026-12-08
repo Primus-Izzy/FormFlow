@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>FormFlow Analytics</title>
+  <?!= include('Styles') ?>
+  <style>
+    .stats-grid.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .dialog-actions .btn {
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="dialog">
+    <div id="notice" class="notice alert" role="status"></div>
+    <div id="content">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Loading response analytics...</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-outline" onclick="loadAnalytics(this)"><i class="fas fa-sync"></i> Refresh</button>
+      <button class="btn" onclick="closeDialog()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAnalytics(null);
+    });
+
+    function loadAnalytics(button) {
+      if (button) button.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (button) button.disabled = false;
+          renderAnalytics(data);
+        })
+        .withFailureHandler(function(error) {
+          if (button) button.disabled = false;
+          document.getElementById('content').innerHTML =
+            '<div class="alert alert-error">Could not load analytics: ' + escapeHtml((error && error.message) || error) + '</div>';
+        })
+        .getAnalyticsData();
+    }
+
+    function renderAnalytics(data) {
+      const content = document.getElementById('content');
+      if (!data.hasForm) {
+        content.innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i><p>' + escapeHtml(data.message) + '</p></div>';
+        return;
+      }
+      const parts = [];
+      parts.push(`
+        <div class="form-status ${data.isAcceptingResponses === false ? 'form-closed' : 'form-connected'}">
+          <div class="status-title">${escapeHtml(data.formTitle)}</div>
+          <div class="status-details">Response sheet: ${escapeHtml(data.sheetName)} &middot; Time zone: ${escapeHtml(data.timeZone)}
+            ${data.isAcceptingResponses === null ? '' : ' &middot; ' + (data.isAcceptingResponses ? 'Accepting responses' : 'Closed')}
+            ${data.formError ? '<br>' + escapeHtml(data.formError) : ''}</div>
+        </div>`);
+      parts.push(`
+        <div class="stats-grid four">
+          ${statCard(data.total, 'Responses in sheet')}
+          ${statCard(data.today, 'Today')}
+          ${statCard(data.last7, 'Last 7 days')}
+          ${statCard(data.averagePerDay, 'Per day (30 days)')}
+        </div>`);
+
+      if (data.total === 0) {
+        parts.push('<div class="section"><div class="section-content"><div class="empty-state"><i class="fas fa-inbox"></i><p>No responses yet. Charts appear after the first response arrives.</p></div></div></div>');
+      } else {
+        parts.push(`
+          <div class="section">
+            <div class="section-header"><span><i class="fas fa-chart-bar"></i> Responses per day (last 14 days)</span></div>
+            <div class="section-content">${barChart(data.daily)}</div>
+          </div>
+          <div class="section">
+            <div class="section-header"><span><i class="fas fa-calendar-week"></i> Responses by weekday (all time)</span></div>
+            <div class="section-content">${barChart(data.weekdays)}
+              <p class="muted" style="margin-top: 10px;">First response: ${escapeHtml(data.firstResponse)} &middot; Latest: ${escapeHtml(data.latestResponse)}
+              ${data.busiestDay ? ' &middot; Busiest day: ' + escapeHtml(data.busiestDay.label) + ' (' + escapeHtml(data.busiestDay.count) + ')' : ''}</p>
+            </div>
+          </div>`);
+      }
+
+      const automation = data.automation;
+      const limiterRows = automation.limiters.length
+        ? automation.limiters.map(limiter => `
+            <div class="config-item">
+              <div class="config-info">
+                <div class="config-name">${escapeHtml(limiter.name)} &middot; ${escapeHtml(limiter.statusLabel)}</div>
+                <div class="config-details">${escapeHtml(limiter.summary)}</div>
+                ${limiter.progress === null ? '' : `<div class="progress"><div class="progress-fill" style="width: ${Math.round(limiter.progress * 100)}%;"></div></div>
+                  <div class="muted">${escapeHtml(data.responseCount)} of ${escapeHtml(limiter.maxResponses)} responses</div>`}
+              </div>
+            </div>`).join('')
+        : '<div class="empty-small">No limits on this form.</div>';
+      parts.push(`
+        <div class="section">
+          <div class="section-header"><span><i class="fas fa-robot"></i> Automations</span></div>
+          <div class="section-content">
+            <p>Copy-down rules: <strong>${escapeHtml(automation.formulaRules)}</strong> (${escapeHtml(automation.rowsFilled)} response row(s) filled)</p>
+            <p>Dynamic option questions: <strong>${escapeHtml(automation.dynamicOptions)}</strong> &middot; Prefilled links generated: <strong>${escapeHtml(automation.prefillLinks)}</strong></p>
+            <p>Responses processed by FormFlow: <strong>${escapeHtml(automation.processedSubmissions)}</strong>${automation.lastProcessed ? ' (latest ' + escapeHtml(automation.lastProcessed) + ')' : ''}</p>
+            <div class="list-title">Limits</div>
+            ${limiterRows}
+          </div>
+        </div>`);
+      content.innerHTML = parts.join('');
+    }
+
+    function closeDialog() {
+      google.script.host.close();
+    }
+
+    function statCard(value, label) {
+      return `<div class="stat-card"><div class="stat-value">${escapeHtml(value)}</div><div class="stat-label">${escapeHtml(label)}</div></div>`;
+    }
+
+    function barChart(entries) {
+      const max = Math.max(1, ...entries.map(entry => entry.count));
+      return '<div class="bar-chart">' + entries.map(entry => `
+        <div class="bar" title="${escapeHtml(entry.label)}: ${escapeHtml(entry.count)}">
+          <div class="bar-value">${entry.count ? escapeHtml(entry.count) : ''}</div>
+          <div class="bar-fill" style="height: ${Math.round((entry.count / max) * 100)}%;"></div>
+          <div class="bar-label">${escapeHtml(entry.label)}</div>
+        </div>`).join('') + '</div>';
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

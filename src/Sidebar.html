@@ -4,468 +4,19 @@
   <base target="_top">
   <meta charset="utf-8">
   <title>FormFlow</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      color: #333;
-      background: #f8f9fa;
-      line-height: 1.5;
-    }
-
-    .header {
-      background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
-      color: white;
-      padding: 20px;
-      text-align: center;
-      border-radius: 0 0 12px 12px;
-      margin-bottom: 20px;
-    }
-
-    .header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .header p {
-      font-size: 12px;
-      opacity: 0.9;
-    }
-
-    .container {
-      padding: 0 20px 20px;
-    }
-
-    .form-status {
-      background: white;
-      border-radius: 8px;
-      padding: 15px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    .form-status.no-form {
-      border-left: 4px solid #ffc107;
-      background: #fff8e1;
-    }
-
-    .form-status.form-connected {
-      border-left: 4px solid #28a745;
-    }
-
-    .form-status.form-closed {
-      border-left: 4px solid #dc3545;
-    }
-
-    .status-header {
-      display: flex;
-      align-items: center;
-      justify-content: between;
-      margin-bottom: 10px;
-    }
-
-    .status-icon {
-      margin-right: 10px;
-      font-size: 16px;
-    }
-
-    .status-title {
-      font-weight: 600;
-      flex: 1;
-    }
-
-    .status-details {
-      font-size: 12px;
-      color: #666;
-      line-height: 1.4;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: white;
-      padding: 15px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 600;
-      color: #4285f4;
-      margin-bottom: 5px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: #666;
-      text-transform: uppercase;
-      font-weight: 500;
-    }
-
-    .section {
-      background: white;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .section-header {
-      background: #f8f9fa;
-      padding: 15px;
-      border-bottom: 1px solid #e9ecef;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-header i {
-      color: #4285f4;
-      margin-right: 8px;
-    }
-
-    .section-content {
-      padding: 15px;
-    }
-
-    .feature-grid {
-      display: grid;
-      gap: 15px;
-    }
-
-    .feature-card {
-      border: 1px solid #e9ecef;
-      border-radius: 8px;
-      padding: 15px;
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    .feature-card:hover {
-      border-color: #4285f4;
-      box-shadow: 0 4px 8px rgba(66, 133, 244, 0.1);
-    }
-
-    .feature-card.active {
-      border-color: #4285f4;
-      background: #f8f9ff;
-    }
-
-    .feature-header {
-      display: flex;
-      align-items: center;
-      justify-content: between;
-      margin-bottom: 8px;
-    }
-
-    .feature-icon {
-      background: #4285f4;
-      color: white;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      margin-right: 12px;
-      flex-shrink: 0;
-    }
-
-    .feature-info {
-      flex: 1;
-    }
-
-    .feature-title {
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 2px;
-    }
-
-    .feature-description {
-      font-size: 12px;
-      color: #666;
-      line-height: 1.3;
-    }
-
-    .feature-status {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-weight: 500;
-    }
-
-    .status-active {
-      background: #d4edda;
-      color: #155724;
-    }
-
-    .status-inactive {
-      background: #f8d7da;
-      color: #721c24;
-    }
-
-    .btn {
-      background: #4285f4;
-      color: white;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .btn:hover {
-      background: #3367d6;
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: #4285f4;
-      border: 1px solid #4285f4;
-    }
-
-    .btn-outline:hover {
-      background: #4285f4;
-      color: white;
-    }
-
-    .btn-success {
-      background: #34a853;
-    }
-
-    .btn-success:hover {
-      background: #2e7d3d;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 12px;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.5);
-      z-index: 1000;
-    }
-
-    .modal-content {
-      background: white;
-      width: 90%;
-      max-width: 500px;
-      margin: 50px auto;
-      border-radius: 12px;
-      padding: 20px;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 15px;
-      border-bottom: 1px solid #e9ecef;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      color: #333;
-    }
-
-    .close {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: #999;
-      cursor: pointer;
-      padding: 0;
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .close:hover {
-      color: #333;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    .form-label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: 500;
-      color: #333;
-      font-size: 13px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 13px;
-      transition: border-color 0.2s ease;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: #4285f4;
-      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
-    }
-
-    .help-text {
-      font-size: 11px;
-      color: #666;
-      margin-top: 4px;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .form-row .form-group {
-      flex: 1;
-    }
-
-    .config-list {
-      max-height: 200px;
-      overflow-y: auto;
-    }
-
-    .config-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      border: 1px solid #e9ecef;
-      border-radius: 6px;
-      margin-bottom: 8px;
-    }
-
-    .config-info {
-      flex: 1;
-    }
-
-    .config-name {
-      font-weight: 500;
-      margin-bottom: 2px;
-    }
-
-    .config-details {
-      font-size: 12px;
-      color: #666;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #666;
-    }
-
-    .empty-state i {
-      font-size: 48px;
-      color: #ddd;
-      margin-bottom: 15px;
-    }
-
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 20px;
-    }
-
-    .spinner {
-      border: 2px solid #f3f3f3;
-      border-top: 2px solid #4285f4;
-      border-radius: 50%;
-      width: 20px;
-      height: 20px;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 10px;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .alert {
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 15px;
-      font-size: 13px;
-    }
-
-    .alert-warning {
-      background: #fff3cd;
-      border: 1px solid #ffeaa7;
-      color: #856404;
-    }
-
-    .alert-info {
-      background: #d1ecf1;
-      border: 1px solid #bee5eb;
-      color: #0c5460;
-    }
-
-    .quick-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .quick-actions .btn {
-      width: auto;
-      flex: 1;
-      min-width: 120px;
-    }
-  </style>
+  <?!= include('Styles') ?>
 </head>
-<body>
+<body data-panel="<?= initialPanel ?>">
   <div class="header">
     <h1><i class="fas fa-magic"></i> FormFlow</h1>
     <p>The Swiss Army knife for Google Forms</p>
   </div>
 
   <div class="container">
+    <div id="noticeHost">
+      <div id="notice" class="notice alert" role="status" title="Click to dismiss" onclick="hideNotice()"></div>
+    </div>
+
     <!-- Form Status -->
     <div id="formStatus" class="form-status">
       <div class="loading">
@@ -493,11 +44,14 @@
       </div>
       <div class="section-content">
         <div class="quick-actions">
-          <button class="btn btn-success" onclick="testFormulaCopy()">
+          <button class="btn btn-success" onclick="runTestFormulas(this)">
             <i class="fas fa-play"></i> Test Formulas
           </button>
-          <button class="btn btn-outline" onclick="checkFormStatus()">
+          <button class="btn btn-outline" onclick="checkStatus(this)">
             <i class="fas fa-check-circle"></i> Check Status
+          </button>
+          <button class="btn btn-outline" onclick="loadFormFlowData()">
+            <i class="fas fa-sync"></i> Refresh
           </button>
         </div>
       </div>
@@ -511,7 +65,7 @@
       <div class="section-content">
         <div class="feature-grid">
           <!-- Copy Down Formulas -->
-          <div class="feature-card" onclick="showFeatureConfig('copyDown')">
+          <div class="feature-card" role="button" onclick="showFeatureConfig('copyDown')">
             <div class="feature-header">
               <div class="feature-icon">
                 <i class="fas fa-copy"></i>
@@ -525,7 +79,7 @@
           </div>
 
           <!-- Form Limiter -->
-          <div class="feature-card" onclick="showFeatureConfig('limiter')">
+          <div class="feature-card" role="button" onclick="showFeatureConfig('limiter')">
             <div class="feature-header">
               <div class="feature-icon">
                 <i class="fas fa-stop-circle"></i>
@@ -539,7 +93,7 @@
           </div>
 
           <!-- Prefill Generator -->
-          <div class="feature-card" onclick="showFeatureConfig('prefill')">
+          <div class="feature-card" role="button" onclick="showFeatureConfig('prefill')">
             <div class="feature-header">
               <div class="feature-icon">
                 <i class="fas fa-link"></i>
@@ -548,12 +102,12 @@
                 <div class="feature-title">Prefill Generator</div>
                 <div class="feature-description">Generate personalized form links from sheet data</div>
               </div>
-              <span class="feature-status status-inactive" id="prefillStatus">Inactive</span>
+              <span class="feature-status status-inactive" id="prefillStatus">Not used</span>
             </div>
           </div>
 
           <!-- Dynamic Options -->
-          <div class="feature-card" onclick="showFeatureConfig('dynamic')">
+          <div class="feature-card" role="button" onclick="showFeatureConfig('dynamic')">
             <div class="feature-header">
               <div class="feature-icon">
                 <i class="fas fa-list"></i>
@@ -583,6 +137,12 @@
         </div>
       </div>
     </div>
+
+    <div class="footer-links">
+      <button class="btn btn-outline btn-sm" onclick="openAnalytics(this)"><i class="fas fa-chart-bar"></i> Analytics</button>
+      <button class="btn btn-outline btn-sm" onclick="openSettings(this)"><i class="fas fa-cog"></i> Settings</button>
+      <button class="btn btn-outline btn-sm" onclick="openHelp(this)"><i class="fas fa-question-circle"></i> Help</button>
+    </div>
   </div>
 
   <!-- Copy Down Formula Modal -->
@@ -590,18 +150,19 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>Setup Copy Down Formulas</h3>
-        <button class="close" onclick="closeModal('copyDownModal')">&times;</button>
+        <button class="close" title="Close" onclick="closeModal('copyDownModal')">&times;</button>
       </div>
-      
+
       <form id="copyDownForm">
         <div class="alert alert-info">
           <i class="fas fa-info-circle"></i>
-          Configure ranges that contain formulas to be copied down to new response rows.
+          Type your formulas into the first response row (row 2) of <strong id="copyDownSheet">the response sheet</strong>,
+          then enter that row's range. Every new response gets the same formulas.
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="copyDownName">Configuration Name</label>
-          <input type="text" class="form-control" id="copyDownName" placeholder="e.g., Grade Calculator" required>
+          <label class="form-label" for="copyDownName">Rule Name</label>
+          <input type="text" class="form-control" id="copyDownName" placeholder="e.g., Grade Calculator" maxlength="80">
         </div>
 
         <div class="form-group">
@@ -609,25 +170,28 @@
           <div id="rangeList">
             <div class="form-row">
               <div class="form-group">
-                <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range">
+                <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range" aria-label="Formula range">
               </div>
               <div class="form-group" style="flex: 0 0 auto;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="addRange()" aria-label="Add range" title="Add range">
+                <button type="button" class="btn btn-outline btn-sm" title="Add another range" onclick="addRange()">
                   <i class="fas fa-plus"></i>
                 </button>
               </div>
             </div>
           </div>
-          <div class="help-text">Enter ranges containing formulas (e.g., H2:I2 for columns H and I)</div>
+          <div class="help-text">One row per range, e.g. H2:I2 for columns H and I. Typed values are never overwritten.</div>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+        <div class="form-actions">
           <button type="button" class="btn btn-outline" onclick="closeModal('copyDownModal')">Cancel</button>
-          <button type="submit" class="btn">
-            <i class="fas fa-check"></i> Setup
+          <button type="submit" class="btn" id="copyDownSubmit">
+            <i class="fas fa-check"></i> Save Rule
           </button>
         </div>
       </form>
+
+      <div class="list-title">Copy-down rules</div>
+      <div id="copyDownList" class="config-list"></div>
     </div>
   </div>
 
@@ -635,10 +199,10 @@
   <div id="limiterModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Setup Form Limiter</h3>
-        <button class="close" onclick="closeModal('limiterModal')">&times;</button>
+        <h3>Set Up Form Limiter</h3>
+        <button class="close" title="Close" onclick="closeModal('limiterModal')">&times;</button>
       </div>
-      
+
       <form id="limiterForm">
         <div class="alert alert-warning">
           <i class="fas fa-exclamation-triangle"></i>
@@ -647,37 +211,45 @@
 
         <div class="form-group">
           <label class="form-label" for="limiterName">Limiter Name</label>
-          <input type="text" class="form-control" id="limiterName" placeholder="e.g., Event Registration Limit" required>
+          <input type="text" class="form-control" id="limiterName" placeholder="e.g., Event Registration Limit" maxlength="80">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="limitType">Limit Type</label>
           <select class="form-control" id="limitType" onchange="toggleLimitOptions()">
             <option value="count">Response Count</option>
-            <option value="datetime">Date & Time</option>
-            <option value="both">Both Count & Date/Time</option>
+            <option value="datetime">Date &amp; Time</option>
+            <option value="both">Both Count &amp; Date/Time</option>
           </select>
         </div>
 
         <div class="form-group" id="maxResponsesGroup">
           <label class="form-label" for="maxResponses">Maximum Responses</label>
-          <input type="number" class="form-control" id="maxResponses" placeholder="100" min="1">
+          <input type="number" class="form-control" id="maxResponses" placeholder="100" min="1" step="1">
           <div class="help-text">Form will close after this many responses</div>
         </div>
 
         <div class="form-group" id="dateTimeGroup" style="display: none;">
-          <label class="form-label" for="closeDateTime">Close Date & Time</label>
+          <label class="form-label" for="closeDateTime">Close Date &amp; Time</label>
           <input type="datetime-local" class="form-control" id="closeDateTime">
-          <div class="help-text">Form will close at this date and time</div>
+          <div class="help-text" id="timeZoneHelp">Form will close at this date and time</div>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="closedMessage">Message When Closed (optional)</label>
+          <input type="text" class="form-control" id="closedMessage" placeholder="e.g., Registration is full. Thank you!" maxlength="500">
+        </div>
+
+        <div class="form-actions">
           <button type="button" class="btn btn-outline" onclick="closeModal('limiterModal')">Cancel</button>
-          <button type="submit" class="btn">
-            <i class="fas fa-check"></i> Setup
+          <button type="submit" class="btn" id="limiterSubmit">
+            <i class="fas fa-check"></i> Save Limit
           </button>
         </div>
       </form>
+
+      <div class="list-title">Limits</div>
+      <div id="limiterList" class="config-list"></div>
     </div>
   </div>
 
@@ -685,52 +257,101 @@
   <div id="prefillModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Generate Prefill Links</h3>
-        <button class="close" onclick="closeModal('prefillModal')">&times;</button>
+        <h3>Prefill Link Generator</h3>
+        <button class="close" title="Close" onclick="closeModal('prefillModal')">&times;</button>
       </div>
 
-      <form id="prefillForm">
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i>
-          Column headers in the data range must match the linked form's question titles exactly. One prefilled link is generated per data row.
-        </div>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        Put the form's question titles in the first row of a block of cells and one person per row below. FormFlow
+        writes a personal link for each row into a "Prefilled Link" column, or into the column you choose.
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="prefillName">Configuration Name</label>
-          <input type="text" class="form-control" id="prefillName" placeholder="e.g., Invite Links" required>
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="prefillSheet">Sheet With Recipient Data</label>
+        <select class="form-control" id="prefillSheet"></select>
+        <div class="help-text">For checkbox questions separate several choices with commas.</div>
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="prefillDataRange">Data Range (including header row)</label>
-          <input type="text" class="form-control" id="prefillDataRange" placeholder="e.g., A1:D25" required>
-          <div class="help-text">First row must contain the form question titles</div>
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="prefillDataRange">Data Range (optional)</label>
+        <input type="text" class="form-control" id="prefillDataRange" placeholder="e.g., A1:D25">
+        <div class="help-text">Including the title row. Leave empty to use the whole sheet with the titles in row 1.</div>
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="prefillOutputColumn">Write Links To Column</label>
-          <input type="text" class="form-control" id="prefillOutputColumn" placeholder="e.g., F" required>
-          <div class="help-text">Existing values in this column will be overwritten</div>
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="prefillOutputColumn">Write Links To Column (optional)</label>
+        <input type="text" class="form-control" id="prefillOutputColumn" placeholder="e.g., F" maxlength="3">
+        <div class="help-text">Existing values in this column are overwritten. Leave empty to use the "Prefilled Link" column.</div>
+      </div>
 
-        <div id="prefillResult"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('prefillModal')">Close</button>
+        <button type="button" class="btn btn-outline" onclick="generateLinks(this, true)">
+          <i class="fas fa-mouse-pointer"></i> Selected Rows Only
+        </button>
+        <button type="button" class="btn" onclick="generateLinks(this, false)">
+          <i class="fas fa-link"></i> Generate Links
+        </button>
+      </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
-          <button type="button" class="btn btn-outline" onclick="closeModal('prefillModal')">Cancel</button>
-          <button type="submit" class="btn">
-            <i class="fas fa-link"></i> Generate
-          </button>
-        </div>
-      </form>
+      <div id="prefillResults"></div>
+
+      <div class="list-title">Sheets with generated links</div>
+      <div id="prefillList" class="config-list"></div>
     </div>
   </div>
 
-  <!-- Other modals would go here -->
+  <!-- Dynamic Options Modal -->
+  <div id="dynamicModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Dynamic Options</h3>
+        <button class="close" title="Close" onclick="closeModal('dynamicModal')">&times;</button>
+      </div>
+
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        Fill a multiple-choice, checkbox or dropdown question with the values of a sheet range. The question
+        updates whenever you edit the range.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="dynamicQuestion">Question</label>
+        <select class="form-control" id="dynamicQuestion">
+          <option value="">Loading questions...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="dynamicRange">Options Range</label>
+        <input type="text" class="form-control" id="dynamicRange" placeholder="e.g., Options!A2:A" name="optionsRange">
+        <div class="help-text">Include the sheet name. Blank cells and duplicates are ignored.</div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('dynamicModal')">Close</button>
+        <button type="button" class="btn" onclick="saveDynamicOptions(this)">
+          <i class="fas fa-check"></i> Save &amp; Update Form
+        </button>
+      </div>
+
+      <div class="list-title">Linked questions</div>
+      <div id="dynamicList" class="config-list"></div>
+      <button type="button" class="btn btn-outline btn-sm" id="syncAllButton" style="display: none;" onclick="syncAllOptions(this)">
+        <i class="fas fa-sync"></i> Update All Now
+      </button>
+    </div>
+  </div>
 
   <script>
-    let formFlowData = {};
+    let formFlowData = null;
+    let busyButton = null;
+    let noticeTimer = null;
 
-    // Initialize the interface
     document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('copyDownForm').addEventListener('submit', submitCopyDown);
+      document.getElementById('limiterForm').addEventListener('submit', submitLimiter);
       loadFormFlowData();
     });
 
@@ -740,23 +361,32 @@
         .withSuccessHandler(function(data) {
           formFlowData = data;
           updateInterface();
+          const panel = document.body.getAttribute('data-panel');
+          if (panel) {
+            document.body.setAttribute('data-panel', '');
+            showFeatureConfig(panel);
+          }
         })
         .withFailureHandler(function(error) {
-          console.error('Error loading FormFlow data:', error);
-          showError('Failed to load FormFlow data');
+          document.getElementById('formStatus').innerHTML =
+            '<div class="status-details">FormFlow could not load: ' + escapeHtml(errorText(error)) + '</div>';
+          onServerError(error);
         })
         .getFormFlowData();
     }
 
-    // Update interface with loaded data
     function updateInterface() {
-      updateFormStatus();
-      updateStats();
-      updateFeatureStatus();
+      renderFormStatus();
+      renderStats();
+      renderFeatureStatus();
+      renderActivity();
+      renderCopyDownList();
+      renderLimiterList();
+      renderPrefillPanel();
+      renderDynamicList();
     }
 
-    // Update form status display
-    function updateFormStatus() {
+    function renderFormStatus() {
       const statusDiv = document.getElementById('formStatus');
       const formInfo = formFlowData.formInfo;
 
@@ -768,185 +398,282 @@
             <div class="status-title">No Form Connected</div>
           </div>
           <div class="status-details">
-            This spreadsheet is not connected to a Google Form. Please connect a form to use FormFlow features.
+            ${formInfo.error ? escapeHtml(formInfo.error) : 'This spreadsheet is not linked to a Google Form. In Google Forms, open the <strong>Responses</strong> tab, click <strong>Link to Sheets</strong> and choose this spreadsheet, then click Refresh.'}
           </div>
         `;
-      } else {
-        const statusClass = formInfo.isAcceptingResponses ? 'form-connected' : 'form-closed';
-        const statusIcon = formInfo.isAcceptingResponses ? 'fa-check-circle' : 'fa-times-circle';
-        const statusColor = formInfo.isAcceptingResponses ? '#28a745' : '#dc3545';
-        
-        statusDiv.className = `form-status ${statusClass}`;
-        statusDiv.innerHTML = `
-          <div class="status-header">
-            <i class="fas ${statusIcon} status-icon" style="color: ${statusColor};"></i>
-            <div class="status-title">${escapeHtml(formInfo.title)}</div>
-          </div>
-          <div class="status-details">
-            Status: ${formInfo.isAcceptingResponses ? 'Accepting responses' : 'Closed'}<br>
-            Responses: ${escapeHtml(formInfo.responseCount)}<br>
-            <a href="${safeUrl(formInfo.url)}" target="_blank" rel="noopener" style="color: #4285f4;">View Form</a>
-          </div>
-        `;
-        
-        // Show stats section if form is connected
-        document.getElementById('statsSection').style.display = 'grid';
+        document.getElementById('statsSection').style.display = 'none';
+        return;
       }
+
+      const open = formInfo.isAcceptingResponses;
+      statusDiv.className = 'form-status ' + (open ? 'form-connected' : 'form-closed');
+      const sheetPicker = formInfo.formSheets.length > 1
+        ? `<div class="form-group" style="margin: 10px 0 0;">
+             <label class="form-label" for="responseSheet">Response sheet</label>
+             <select class="form-control" id="responseSheet" onchange="changeResponseSheet(this)">
+               ${formInfo.formSheets.map(name => `<option value="${escapeHtml(name)}"${name === formInfo.sheetName ? ' selected' : ''}>${escapeHtml(name)}</option>`).join('')}
+             </select>
+           </div>`
+        : '';
+      statusDiv.innerHTML = `
+        <div class="status-header">
+          <i class="fas ${open ? 'fa-check-circle' : 'fa-times-circle'} status-icon" style="color: ${open ? '#28a745' : '#dc3545'};"></i>
+          <div class="status-title">${escapeHtml(formInfo.title)}</div>
+        </div>
+        <div class="status-details">
+          Status: ${open ? 'Accepting responses' : 'Closed'}<br>
+          Responses: ${escapeHtml(formInfo.responseCount)}<br>
+          Response sheet: ${escapeHtml(formInfo.sheetName)}<br>
+          ${safeUrl(formInfo.url) ? `<a href="${escapeHtml(formInfo.url)}" target="_blank" style="color: #4285f4;">View form</a>` : ''}
+          ${safeUrl(formInfo.editUrl) ? ` &middot; <a href="${escapeHtml(formInfo.editUrl)}" target="_blank" style="color: #4285f4;">Edit form</a>` : ''}
+        </div>
+        ${open ? '' : '<button class="btn btn-sm btn-success" style="margin-top: 10px;" onclick="reopenLinkedForm(this)"><i class="fas fa-door-open"></i> Reopen form</button>'}
+        ${sheetPicker}
+        <div id="statusResult"></div>
+      `;
+      document.getElementById('statsSection').style.display = 'grid';
     }
 
-    // Update stats
-    function updateStats() {
-      const formInfo = formFlowData.formInfo;
-      const analytics = formFlowData.analytics;
-      
-      document.getElementById('responseCount').textContent = formInfo.responseCount || 0;
-      
-      // Count active features
+    function renderStats() {
+      document.getElementById('responseCount').textContent = formFlowData.formInfo.responseCount || 0;
       let activeFeatures = 0;
-      if (Object.keys(formFlowData.formulaConfigs).length > 0) activeFeatures++;
-      if (Object.keys(formFlowData.limiterConfigs).length > 0) activeFeatures++;
-      if (Object.keys(formFlowData.prefillConfigs).length > 0) activeFeatures++;
-      if (Object.keys(formFlowData.dynamicOptionConfigs).length > 0) activeFeatures++;
-      
+      if (activeCount(formFlowData.formulaConfigs) > 0) activeFeatures++;
+      if (formFlowData.limiterConfigs.some(limiter => limiter.isActive && !limiter.formClosed)) activeFeatures++;
+      if (formFlowData.prefillConfigs.length > 0) activeFeatures++;
+      if (activeCount(formFlowData.dynamicOptionConfigs) > 0) activeFeatures++;
       document.getElementById('activeFeatures').textContent = activeFeatures;
     }
 
-    // Update feature status indicators
-    function updateFeatureStatus() {
-      updateFeatureStatusBadge('copyDown', formFlowData.formulaConfigs);
-      updateFeatureStatusBadge('limiter', formFlowData.limiterConfigs);
-      updateFeatureStatusBadge('prefill', formFlowData.prefillConfigs);
-      updateFeatureStatusBadge('dynamic', formFlowData.dynamicOptionConfigs);
+    function renderFeatureStatus() {
+      setBadge('copyDownStatus', activeCount(formFlowData.formulaConfigs), 'Active', 'Inactive');
+      setBadge('limiterStatus', formFlowData.limiterConfigs.filter(limiter => limiter.isActive && !limiter.formClosed).length, 'Active', 'Inactive');
+      setBadge('prefillStatus', formFlowData.prefillConfigs.length, 'Used', 'Not used');
+      setBadge('dynamicStatus', activeCount(formFlowData.dynamicOptionConfigs), 'Active', 'Inactive');
     }
 
-    // Update individual feature status badge
-    function updateFeatureStatusBadge(featureId, configs) {
-      const badge = document.getElementById(featureId + 'Status');
-      const activeConfigs = Object.values(configs).filter(config => config.isActive);
-      
-      if (activeConfigs.length > 0) {
-        badge.className = 'feature-status status-active';
-        badge.textContent = `Active (${activeConfigs.length})`;
-      } else {
-        badge.className = 'feature-status status-inactive';
-        badge.textContent = 'Inactive';
+    function activeCount(configs) {
+      return configs.filter(config => config.isActive).length;
+    }
+
+    function setBadge(id, count, activeLabel, inactiveLabel) {
+      const badge = document.getElementById(id);
+      badge.className = 'feature-status ' + (count > 0 ? 'status-active' : 'status-inactive');
+      badge.textContent = count > 0 ? activeLabel + ' (' + count + ')' : inactiveLabel;
+    }
+
+    function renderActivity() {
+      const container = document.getElementById('recentActivity');
+      const entries = formFlowData.activity || [];
+      if (entries.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i><p>No recent activity</p></div>';
+        return;
       }
+      container.innerHTML = entries.map(entry => `
+        <div class="activity-item">
+          <div>${escapeHtml(entry.message)}</div>
+          <div class="activity-when">${escapeHtml(entry.when)}</div>
+        </div>`).join('');
+    }
+
+    function renderCopyDownList() {
+      const list = document.getElementById('copyDownList');
+      document.getElementById('copyDownSheet').textContent = formFlowData.formInfo.sheetName || 'the response sheet';
+      const rules = formFlowData.formulaConfigs;
+      if (rules.length === 0) {
+        list.innerHTML = '<div class="empty-small">No copy-down rules yet.</div>';
+        return;
+      }
+      list.innerHTML = rules.map(rule => `
+        <div class="config-item">
+          <div class="config-info">
+            <div class="config-name">${escapeHtml(rule.name)}</div>
+            <div class="config-details">${escapeHtml(rule.sheetName)} &middot; ${escapeHtml(rule.ranges.join(', '))}<br>
+              ${escapeHtml(rule.copiedRows)} response row(s) filled${rule.lastRunLabel ? ' &middot; last ' + escapeHtml(rule.lastRunLabel) : ''}</div>
+          </div>
+          <div class="config-actions">
+            <button class="btn btn-outline btn-sm" data-id="${escapeHtml(rule.id)}" title="Add the formulas to existing rows that lack them" onclick="fillRule(this)">Fill rows</button>
+            <button class="btn btn-danger btn-sm" data-feature="copyDown" data-id="${escapeHtml(rule.id)}" onclick="deleteItem(this)">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderLimiterList() {
+      const list = document.getElementById('limiterList');
+      document.getElementById('timeZoneHelp').textContent =
+        'Form will close at this date and time (spreadsheet time zone: ' + formFlowData.timeZone + ')';
+      const limiters = formFlowData.limiterConfigs;
+      if (limiters.length === 0) {
+        list.innerHTML = '<div class="empty-small">No limits yet.</div>';
+        return;
+      }
+      list.innerHTML = limiters.map(limiter => `
+        <div class="config-item">
+          <div class="config-info">
+            <div class="config-name">${escapeHtml(limiter.name)}</div>
+            <div class="config-details">${escapeHtml(limiter.summary)}<br>
+              ${escapeHtml(limiter.formTitle)} &middot; <strong>${escapeHtml(limiter.statusLabel)}</strong></div>
+          </div>
+          <div class="config-actions">
+            <button class="btn btn-danger btn-sm" data-feature="limiter" data-id="${escapeHtml(limiter.id)}" onclick="deleteItem(this)">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderPrefillPanel() {
+      const select = document.getElementById('prefillSheet');
+      const current = select.value || (formFlowData.selection && formFlowData.selection.sheetName) || '';
+      select.innerHTML = formFlowData.sheetNames.map(name =>
+        `<option value="${escapeHtml(name)}"${name === current ? ' selected' : ''}>${escapeHtml(name)}</option>`).join('');
+      const list = document.getElementById('prefillList');
+      const records = formFlowData.prefillConfigs;
+      if (records.length === 0) {
+        list.innerHTML = '<div class="empty-small">No links generated yet.</div>';
+        return;
+      }
+      list.innerHTML = records.map(record => `
+        <div class="config-item">
+          <div class="config-info">
+            <div class="config-name">${escapeHtml(record.sheetName)}</div>
+            <div class="config-details">${escapeHtml(record.linkCount)} link(s) &middot; ${escapeHtml(record.lastRunLabel)}${record.dataRange ? '<br>Range ' + escapeHtml(record.dataRange) : ''}${record.outputColumn ? ' &middot; column ' + escapeHtml(record.outputColumn) : ''}</div>
+          </div>
+          <div class="config-actions">
+            <button class="btn btn-outline btn-sm" data-sheet="${escapeHtml(record.sheetName)}" data-range="${escapeHtml(record.dataRange)}" data-column="${escapeHtml(record.outputColumn)}" onclick="regenerateLinks(this)">Regenerate</button>
+            <button class="btn btn-danger btn-sm" data-feature="prefill" data-id="${escapeHtml(record.id)}" onclick="deleteItem(this)">Remove</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderDynamicList() {
+      const list = document.getElementById('dynamicList');
+      const options = formFlowData.dynamicOptionConfigs;
+      document.getElementById('syncAllButton').style.display = options.length ? 'inline-flex' : 'none';
+      if (options.length === 0) {
+        list.innerHTML = '<div class="empty-small">No questions linked yet.</div>';
+        return;
+      }
+      list.innerHTML = options.map(option => `
+        <div class="config-item">
+          <div class="config-info">
+            <div class="config-name">${escapeHtml(option.questionTitle)}</div>
+            <div class="config-details">${escapeHtml(option.optionsRange)} &middot; ${escapeHtml(option.optionCount)} option(s) &middot; ${escapeHtml(option.lastUpdatedLabel)}
+              ${option.lastError ? '<br><span style="color: #dc3545;">' + escapeHtml(option.lastError) + '</span>' : ''}</div>
+          </div>
+          <div class="config-actions">
+            <button class="btn btn-danger btn-sm" data-feature="dynamic" data-id="${escapeHtml(option.id)}" onclick="deleteItem(this)">Delete</button>
+          </div>
+        </div>`).join('');
     }
 
     // Show feature configuration modal
     function showFeatureConfig(featureType) {
+      if (!formFlowData) return;
+      const selection = formFlowData.selection;
       switch (featureType) {
-        case 'copyDown':
+        case 'copyDown': {
+          const input = document.querySelector('#rangeList input[name="range"]');
+          if (!input.value && selection && selection.sheetName === formFlowData.formInfo.sheetName &&
+              selection.numRows === 1 && selection.row >= 2) {
+            input.value = selection.a1;
+          }
           showModal('copyDownModal');
           break;
+        }
         case 'limiter':
           showModal('limiterModal');
           break;
         case 'prefill':
-          document.getElementById('prefillResult').innerHTML = '';
+          document.getElementById('prefillResults').innerHTML = '';
           showModal('prefillModal');
           break;
-        case 'dynamic':
-          // Show dynamic options modal
+        case 'dynamic': {
+          const rangeInput = document.getElementById('dynamicRange');
+          if (!rangeInput.value && selection && selection.sheetName !== formFlowData.formInfo.sheetName) {
+            rangeInput.value = sheetPrefix(selection.sheetName) + openEndedColumn(selection.a1);
+          }
+          showModal('dynamicModal');
+          loadQuestions();
           break;
+        }
       }
     }
 
-    // Copy Down Formula form submission
-    document.getElementById('copyDownForm').addEventListener('submit', function(e) {
+    function submitCopyDown(e) {
       e.preventDefault();
-      
-      const name = document.getElementById('copyDownName').value;
+      const name = document.getElementById('copyDownName').value.trim();
       const rangeInputs = document.querySelectorAll('#rangeList input[name="range"]');
-      const ranges = Array.from(rangeInputs).map(input => ({ range: input.value })).filter(r => r.range);
-      
+      const ranges = Array.from(rangeInputs).map(input => ({ range: input.value.trim() })).filter(r => r.range);
       if (ranges.length === 0) {
-        alert('Please add at least one formula range');
+        showNotice('Please add at least one formula range, for example H2:I2.', 'error');
         return;
       }
-      
-      const config = { name, ranges };
-      
+      setBusy(document.getElementById('copyDownSubmit'));
       google.script.run
         .withSuccessHandler(function(result) {
+          clearBusy();
           if (result.success) {
             closeModal('copyDownModal');
-            loadFormFlowData(); // Refresh data
-            showNotification('Copy Down Formulas configured successfully!', 'success');
+            document.getElementById('copyDownForm').reset();
+            showNotice(result.message, 'success');
+            loadFormFlowData();
           } else {
-            showNotification('Error: ' + result.error, 'error');
+            showNotice(result.error, 'error');
           }
         })
-        .withFailureHandler(function(error) {
-          showNotification('Error configuring Copy Down: ' + error, 'error');
-        })
-        .setupFormulaCopyDown(config);
-    });
+        .withFailureHandler(onServerError)
+        .setupFormulaCopyDown({ name: name, ranges: ranges });
+    }
 
-    // Form Limiter form submission
-    document.getElementById('limiterForm').addEventListener('submit', function(e) {
+    function submitLimiter(e) {
       e.preventDefault();
-      
-      const name = document.getElementById('limiterName').value;
       const type = document.getElementById('limitType').value;
-      const maxResponses = parseInt(document.getElementById('maxResponses').value);
-      const closeDateTime = document.getElementById('closeDateTime').value;
-      
-      const config = { name, type };
-      
+      const config = {
+        name: document.getElementById('limiterName').value.trim(),
+        type: type,
+        closedMessage: document.getElementById('closedMessage').value.trim()
+      };
       if (type === 'count' || type === 'both') {
-        if (!maxResponses || maxResponses < 1) {
-          alert('Please enter a valid maximum response count');
+        const maxResponses = Number(document.getElementById('maxResponses').value);
+        if (!Number.isInteger(maxResponses) || maxResponses < 1) {
+          showNotice('Please enter a valid maximum response count (a whole number of at least 1).', 'error');
           return;
         }
         config.maxResponses = maxResponses;
       }
-      
       if (type === 'datetime' || type === 'both') {
+        const closeDateTime = document.getElementById('closeDateTime').value;
         if (!closeDateTime) {
-          alert('Please select a close date and time');
+          showNotice('Please select a close date and time.', 'error');
           return;
         }
         config.closeDateTime = closeDateTime;
       }
-      
+      setBusy(document.getElementById('limiterSubmit'));
       google.script.run
         .withSuccessHandler(function(result) {
+          clearBusy();
           if (result.success) {
             closeModal('limiterModal');
-            loadFormFlowData(); // Refresh data
-            showNotification('Form Limiter configured successfully!', 'success');
+            document.getElementById('limiterForm').reset();
+            toggleLimitOptions();
+            showNotice(result.message, 'success');
+            loadFormFlowData();
           } else {
-            showNotification('Error: ' + result.error, 'error');
+            showNotice(result.error, 'error');
           }
         })
-        .withFailureHandler(function(error) {
-          showNotification('Error configuring Form Limiter: ' + error, 'error');
-        })
+        .withFailureHandler(onServerError)
         .setupFormLimiter(config);
-    });
+    }
 
     // Toggle limit options based on type
     function toggleLimitOptions() {
       const type = document.getElementById('limitType').value;
-      const maxResponsesGroup = document.getElementById('maxResponsesGroup');
-      const dateTimeGroup = document.getElementById('dateTimeGroup');
-      
-      if (type === 'count' || type === 'both') {
-        maxResponsesGroup.style.display = 'block';
-        document.getElementById('maxResponses').required = true;
-      } else {
-        maxResponsesGroup.style.display = 'none';
-        document.getElementById('maxResponses').required = false;
-      }
-      
-      if (type === 'datetime' || type === 'both') {
-        dateTimeGroup.style.display = 'block';
-        document.getElementById('closeDateTime').required = true;
-      } else {
-        dateTimeGroup.style.display = 'none';
-        document.getElementById('closeDateTime').required = false;
-      }
+      const usesCount = type === 'count' || type === 'both';
+      const usesDate = type === 'datetime' || type === 'both';
+      document.getElementById('maxResponsesGroup').style.display = usesCount ? 'block' : 'none';
+      document.getElementById('maxResponses').required = usesCount;
+      document.getElementById('dateTimeGroup').style.display = usesDate ? 'block' : 'none';
+      document.getElementById('closeDateTime').required = usesDate;
     }
 
     // Add range input for copy down formulas
@@ -956,10 +683,10 @@
       newRange.className = 'form-row';
       newRange.innerHTML = `
         <div class="form-group">
-          <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range">
+          <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range" aria-label="Formula range">
         </div>
         <div class="form-group" style="flex: 0 0 auto;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="removeRange(this)">
+          <button type="button" class="btn btn-outline btn-sm" title="Remove this range" onclick="removeRange(this)">
             <i class="fas fa-minus"></i>
           </button>
         </div>
@@ -972,83 +699,222 @@
       button.closest('.form-row').remove();
     }
 
-    // Test formula copy
-    function testFormulaCopy() {
+    function runTestFormulas(button) {
+      setBusy(button);
       google.script.run
         .withSuccessHandler(function(result) {
-          if (result.success) {
-            showNotification('Formula copy test completed successfully!', 'success');
-          } else {
-            showNotification('Error testing formula copy: ' + result.error, 'error');
-          }
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          if (result.success) loadFormFlowData();
         })
-        .withFailureHandler(function(error) {
-          showNotification('Error testing formula copy: ' + error, 'error');
-        })
+        .withFailureHandler(onServerError)
         .testFormulaCopy();
     }
 
-    // Check form status
-    function checkFormStatus() {
+    function checkStatus(button) {
+      setBusy(button);
       google.script.run
         .withSuccessHandler(function(result) {
-          if (result.success) {
-            let message = `Form: ${result.formTitle}\n`;
-            message += `Status: ${result.isAcceptingResponses ? 'Open' : 'Closed'}\n`;
-            message += `Responses: ${result.responseCount}\n`;
-            message += `Active Limiters: ${result.limiters.length}`;
-            
-            alert(message);
-          } else {
-            showNotification('Error checking form status: ' + result.error, 'error');
+          clearBusy();
+          if (!result.success) {
+            showNotice(result.error, 'error');
+            return;
           }
+          let message = result.formTitle + ': ' + (result.isAcceptingResponses ? 'accepting responses' : 'closed') +
+            ', ' + result.responseCount + ' response(s), ' + result.limiters.filter(l => !l.formClosed).length + ' active limit(s).';
+          if (result.closedNow.length) message += ' FormFlow closed the form just now because a limit was reached.';
+          showNotice(message, 'info');
+          loadFormFlowData();
         })
-        .withFailureHandler(function(error) {
-          showNotification('Error checking form status: ' + error, 'error');
-        })
+        .withFailureHandler(onServerError)
         .checkFormStatus();
     }
 
-    // Prefill Generator form submission
-    document.getElementById('prefillForm').addEventListener('submit', function(e) {
-      e.preventDefault();
+    function reopenLinkedForm(button) {
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .reopenForm();
+    }
 
-      const config = {
-        name: document.getElementById('prefillName').value,
-        dataRange: document.getElementById('prefillDataRange').value,
-        outputColumn: document.getElementById('prefillOutputColumn').value
-      };
+    function changeResponseSheet(select) {
+      const settings = Object.assign({}, formFlowData.settings, { responseSheet: select.value });
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result.success) showNotice(result.error, 'error');
+          loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .saveSettings(settings);
+    }
 
-      const resultBox = document.getElementById('prefillResult');
-      resultBox.innerHTML = '<div class="alert alert-info">Generating links...</div>';
+    function fillRule(button) {
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .fillExistingRows(button.getAttribute('data-id'));
+    }
 
+    function deleteItem(button) {
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .deleteConfiguration(button.getAttribute('data-feature'), button.getAttribute('data-id'));
+    }
+
+    function generateLinks(button, selectedRows) {
+      requestLinks(button, {
+        sheetName: document.getElementById('prefillSheet').value,
+        dataRange: document.getElementById('prefillDataRange').value.trim(),
+        outputColumn: document.getElementById('prefillOutputColumn').value.trim(),
+        selectedRows: !!selectedRows
+      });
+    }
+
+    function regenerateLinks(button) {
+      requestLinks(button, {
+        sheetName: button.getAttribute('data-sheet'),
+        dataRange: button.getAttribute('data-range') || '',
+        outputColumn: button.getAttribute('data-column') || '',
+        selectedRows: false
+      });
+    }
+
+    function requestLinks(button, config) {
+      const results = document.getElementById('prefillResults');
+      results.innerHTML = '<div class="loading"><div class="spinner"></div>Generating links...</div>';
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          if (!result.success) {
+            results.innerHTML = '<div class="alert alert-error">' + escapeHtml(result.error) + '</div>';
+            return;
+          }
+          renderPrefillResults(result);
+          loadFormFlowData();
+        })
+        .withFailureHandler(function(error) {
+          results.innerHTML = '';
+          onServerError(error);
+        })
+        .generatePrefillLinks(config);
+    }
+
+    function renderPrefillResults(result) {
+      const parts = [];
+      parts.push(`<div class="alert alert-success">Generated ${escapeHtml(result.generated)} link(s) in column ${escapeHtml(result.linkColumn)} of
+        ${escapeHtml(result.sheetName)}.${result.skipped ? ' ' + escapeHtml(result.skipped) + ' blank row(s) skipped.' : ''}</div>`);
+      if (result.stoppedAtRow) {
+        parts.push(`<div class="alert alert-warning">Stopped before row ${escapeHtml(result.stoppedAtRow)} because of the Apps Script time
+          limit. Select the remaining rows in the sheet and click Selected Rows Only.</div>`);
+      }
+      parts.push(`<p class="muted">Prefilled questions: ${escapeHtml(result.matched.join(', '))}</p>`);
+      if (result.unmatched.length) parts.push(`<p class="muted">Ignored columns (not questions): ${escapeHtml(result.unmatched.join(', '))}</p>`);
+      if (result.unsupported.length) parts.push(`<p class="muted">Questions that cannot be prefilled: ${escapeHtml(result.unsupported.join(', '))}</p>`);
+      if (result.warningCount) {
+        parts.push(`<div class="alert alert-warning">${escapeHtml(result.warningCount)} value(s) could not be prefilled:<br>
+          ${result.warnings.map(escapeHtml).join('<br>')}</div>`);
+      }
+      if (result.links.length) {
+        parts.push('<div class="link-list">' + result.links.map(link => safeUrl(link.url)
+          ? `<div>Row ${escapeHtml(link.row)}: <a href="${escapeHtml(link.url)}" target="_blank">${escapeHtml(link.label)}</a></div>`
+          : '').join('') + '</div>');
+      }
+      document.getElementById('prefillResults').innerHTML = parts.join('');
+    }
+
+    function loadQuestions() {
+      const select = document.getElementById('dynamicQuestion');
+      select.innerHTML = '<option value="">Loading questions...</option>';
       google.script.run
         .withSuccessHandler(function(result) {
           if (!result.success) {
-            resultBox.innerHTML = '<div class="alert alert-warning">' + escapeHtml(result.error) + '</div>';
+            select.innerHTML = '<option value="">No questions available</option>';
+            showNotice(result.error, 'error');
             return;
           }
-
-          let html = '<div class="alert alert-info">Wrote ' + result.linkCount +
-            ' prefill link(s) to column ' + escapeHtml(config.outputColumn.toUpperCase()) + '.</div>';
-
-          if (result.unmatchedHeaders && result.unmatchedHeaders.length) {
-            html += '<div class="alert alert-warning">No matching form question for: ' +
-              escapeHtml(result.unmatchedHeaders.join(', ')) + '</div>';
+          if (result.questions.length === 0) {
+            select.innerHTML = '<option value="">No multiple-choice, checkbox or dropdown questions in this form</option>';
+            return;
           }
-          if (result.warnings && result.warnings.length) {
-            html += '<div class="alert alert-warning">' +
-              escapeHtml(result.warnings.slice(0, 5).join(' | ')) + '</div>';
-          }
-
-          resultBox.innerHTML = html;
-          loadFormFlowData(); // Refresh feature status
+          select.innerHTML = '<option value="">Choose a question</option>' + result.questions.map(question =>
+            `<option value="${escapeHtml(question.id)}">${escapeHtml(question.title)} (${escapeHtml(questionTypeLabel(question.type))})</option>`).join('');
         })
         .withFailureHandler(function(error) {
-          resultBox.innerHTML = '<div class="alert alert-warning">' + escapeHtml(String(error)) + '</div>';
+          select.innerHTML = '<option value="">No questions available</option>';
+          onServerError(error);
         })
-        .generateAndWritePrefillLinks(config);
-    });
+        .getFormQuestions();
+    }
+
+    function questionTypeLabel(type) {
+      return { MULTIPLE_CHOICE: 'multiple choice', CHECKBOX: 'checkboxes', LIST: 'dropdown' }[type] || type;
+    }
+
+    function saveDynamicOptions(button) {
+      const select = document.getElementById('dynamicQuestion');
+      const optionsRange = document.getElementById('dynamicRange').value.trim();
+      if (!select.value) {
+        showNotice('Choose a question first.', 'error');
+        return;
+      }
+      if (!optionsRange) {
+        showNotice('Enter the range that holds the options, for example Options!A2:A.', 'error');
+        return;
+      }
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          if (result.success) loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .setupDynamicOptions({ itemId: select.value, optionsRange: optionsRange });
+    }
+
+    function syncAllOptions(button) {
+      setBusy(button);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearBusy();
+          showNotice(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+          loadFormFlowData();
+        })
+        .withFailureHandler(onServerError)
+        .syncDynamicOptions();
+    }
+
+    function openAnalytics(button) {
+      setBusy(button);
+      google.script.run.withSuccessHandler(clearBusy).withFailureHandler(onServerError).showAnalytics();
+    }
+
+    function openSettings(button) {
+      setBusy(button);
+      google.script.run.withSuccessHandler(clearBusy).withFailureHandler(onServerError).showSettings();
+    }
+
+    function openHelp(button) {
+      setBusy(button);
+      google.script.run.withSuccessHandler(clearBusy).withFailureHandler(onServerError).showHelp();
+    }
 
     // Modal functions
     function showModal(modalId) {
@@ -1060,32 +926,73 @@
     }
 
     // Utility functions
-    // Escapes quotes too, so the same helper is safe inside attribute values.
-    function escapeHtml(text) {
-      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    // Only http(s) links are rendered, so a stored value cannot become a
-    // javascript: URL.
     function safeUrl(url) {
-      return /^https?:\/\//i.test(String(url || '')) ? escapeHtml(url) : '#';
+      return typeof url === 'string' && /^https:\/\//i.test(url);
     }
 
-    function showNotification(message, type) {
-      alert(message); // Simple implementation - could be enhanced
+    // A one-column selection such as "A2:A9" becomes "A2:A", so options added later are included.
+    // Row 1 is treated as a header.
+    function openEndedColumn(a1) {
+      const match = /^([A-Z]+)(\d+)(?::([A-Z]+)\d+)?$/.exec(a1);
+      if (!match || (match[3] && match[3] !== match[1])) return a1;
+      return match[1] + Math.max(2, Number(match[2])) + ':' + match[1];
     }
 
-    function showError(message) {
-      console.error(message);
-      alert('Error: ' + message);
+    function sheetPrefix(name) {
+      return (/^[A-Za-z0-9_]+$/.test(name) ? name : "'" + name.replace(/'/g, "''") + "'") + '!';
+    }
+
+    function errorText(error) {
+      return (error && error.message) || String(error);
+    }
+
+    function setBusy(button) {
+      clearBusy();
+      if (!button) return;
+      busyButton = button;
+      button.disabled = true;
+    }
+
+    function clearBusy() {
+      if (busyButton) busyButton.disabled = false;
+      busyButton = null;
+    }
+
+    function onServerError(error) {
+      clearBusy();
+      showNotice(errorText(error), 'error');
+    }
+
+    // Messages appear at the top of the open modal, or at the top of the sidebar.
+    function showNotice(message, type) {
+      const notice = document.getElementById('notice');
+      const openModal = Array.from(document.querySelectorAll('.modal')).filter(modal => modal.style.display === 'block')[0];
+      const host = openModal ? openModal.querySelector('.modal-content') : document.getElementById('noticeHost');
+      host.insertBefore(notice, host.firstChild);
+      notice.className = 'notice alert alert-' + (type || 'info');
+      notice.textContent = message;
+      notice.style.display = 'block';
+      notice.scrollIntoView({ block: 'nearest' });
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(hideNotice, type === 'error' ? 15000 : 8000);
+    }
+
+    function hideNotice() {
+      document.getElementById('notice').style.display = 'none';
     }
 
     // Close modal when clicking outside
     window.onclick = function(event) {
-      const modals = document.querySelectorAll('.modal');
-      modals.forEach(function(modal) {
+      document.querySelectorAll('.modal').forEach(function(modal) {
         if (event.target === modal) {
           modal.style.display = 'none';
         }
