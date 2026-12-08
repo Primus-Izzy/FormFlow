@@ -27,18 +27,84 @@ function onOpen() {
     .addSeparator()
     .addSubMenu(ui.createMenu('Formula Tools')
       .addItem('Setup Copy Down', 'setupCopyDown')
-      .addItem('Test Formulas', 'testFormulaCopy'))
+      .addItem('Test Formulas', 'testFormulaCopyFromMenu'))
     .addSubMenu(ui.createMenu('Form Limiter')
       .addItem('Setup Limits', 'setupFormLimits')
-      .addItem('Check Status', 'checkFormStatus'))
-    .addSubMenu(ui.createMenu('Prefill Generator')
-      .addItem('Generate Links', 'generatePrefillLinks')
-      .addItem('Bulk Generate', 'bulkGenerateLinks'))
+      .addItem('Check Status', 'checkFormStatusFromMenu'))
+    .addItem('Generate Prefill Links', 'showPrefillGenerator')
     .addSeparator()
-    .addItem('Analytics Dashboard', 'showAnalytics')
-    .addItem('Settings', 'showSettings')
-    .addItem('Help & Templates', 'showHelp')
+    .addItem('Analytics Summary', 'showAnalytics')
+    .addItem('Help', 'showHelp')
     .addToUi();
+  // Note: the Settings menu was removed because FormFlow has no user-facing settings to edit.
+}
+
+/**
+ * Menu entry: Setup Copy Down.
+ * The Copy Down configuration flow lives in the sidebar
+ * (Features > Copy Down Formulas), so this opens the sidebar.
+ */
+function setupCopyDown() {
+  showSidebar();
+}
+
+/**
+ * Menu entry: Setup Form Limits.
+ * The Form Limiter configuration flow lives in the sidebar
+ * (Features > Form Limiter), so this opens the sidebar.
+ */
+function setupFormLimits() {
+  showSidebar();
+}
+
+/**
+ * Menu entry: Generate Prefill Links.
+ * The prefill configuration flow lives in the sidebar
+ * (Features > Prefill Generator), so this opens the sidebar.
+ */
+function showPrefillGenerator() {
+  showSidebar();
+}
+
+/**
+ * Menu entry: Analytics Summary.
+ * Shows real tracked submission analytics from document properties.
+ */
+function showAnalytics() {
+  const ui = SpreadsheetApp.getUi();
+  const analytics = getAnalytics();
+  const daily = analytics.daily || {};
+  const days = Object.keys(daily).sort().slice(-7);
+  const recent = days.length > 0
+    ? days.map(function(d) { return '  ' + d + ': ' + daily[d].submissions + ' submission(s)'; }).join('\n')
+    : '  No submissions recorded yet.';
+
+  ui.alert('FormFlow Analytics',
+    'Total submissions tracked: ' + (analytics.totalSubmissions || 0) + '\n' +
+    'Last submission: ' + (analytics.lastSubmission ? new Date(analytics.lastSubmission).toLocaleString() : 'None') + '\n\n' +
+    'Recent days:\n' + recent + '\n\n' +
+    'Note: submissions are tracked automatically once a Copy Down or Form Limiter is set up (this installs the form-submit trigger).',
+    ui.ButtonSet.OK);
+}
+
+/**
+ * Menu entry: Help.
+ * Shows real usage instructions for the features that work.
+ */
+function showHelp() {
+  const ui = SpreadsheetApp.getUi();
+  ui.alert('FormFlow Help',
+    'FormFlow enhances the Google Form linked to this spreadsheet.\n\n' +
+    'Getting started:\n' +
+    '1. Link a Google Form to this spreadsheet (Form > responses > link to Sheets).\n' +
+    '2. Open the sidebar: Extensions > FormFlow > Open FormFlow.\n\n' +
+    'Features:\n' +
+    '• Copy Down Formulas - automatically copies formulas from a template row into each new response row. Configure it from the sidebar (Features > Copy Down Formulas).\n' +
+    '• Form Limiter - automatically closes the form after a maximum number of responses and/or at a set date and time. Configure it from the sidebar (Features > Form Limiter).\n' +
+    '• Test Formulas - runs the formula copy once so you can verify your ranges.\n' +
+    '• Check Status - shows whether the linked form is open and how many responses it has.\n\n' +
+    'Analytics Summary shows submissions tracked since a trigger was installed.',
+    ui.ButtonSet.OK);
 }
 
 /**
@@ -190,15 +256,27 @@ function setupFormLimiter(config) {
       return { success: false, error: 'Invalid limiter configuration' };
     }
     
+    // Resolve the form now, while there IS an active sheet, and store its ID.
+    // checkFormLimits runs from a clock trigger where getActiveSheet() is undefined.
+    const sheet = SpreadsheetApp.getActiveSheet();
+    const form = getLinkedForm();
+    if (!form) {
+      return { success: false, error: 'No linked form found. Open the form response sheet before setting up a limiter.' };
+    }
+
     const configs = getLimiterConfigs();
     const configId = Utilities.getUuid();
-    
+
     configs[configId] = {
       id: configId,
       name: config.name || 'Form Limiter',
       type: config.type, // 'count', 'datetime', 'both'
       maxResponses: config.maxResponses,
       closeDateTime: config.closeDateTime,
+      formId: form.getId(),
+      responseSheetId: sheet.getSheetId(),
+      responseSheetName: sheet.getName(),
+      notifyEmail: Session.getActiveUser().getEmail() || '',
       isActive: true,
       createdAt: new Date().toISOString(),
       formClosed: false,
@@ -226,20 +304,32 @@ function setupFormLimiter(config) {
 function checkFormLimits() {
   try {
     const configs = getLimiterConfigs();
-    const form = getLinkedForm();
-    
-    if (!form) return;
-    
-    const currentResponseCount = getCurrentResponseCount();
+    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     const now = new Date();
-    
+
     for (const configId in configs) {
       const config = configs[configId];
-      
+
       if (!config.isActive || config.formClosed) continue;
-      
+
+      // Resolve the form from the ID stored at setup time. This runs from a clock
+      // trigger, where getActiveSheet() (and therefore sheet.getFormUrl()) is undefined.
+      if (!config.formId) {
+        console.error(`Limiter "${config.name}" has no stored form ID; re-create it from the FormFlow sidebar.`);
+        continue;
+      }
+
+      let form;
+      try {
+        form = FormApp.openById(config.formId);
+      } catch (openError) {
+        console.error(`Limiter "${config.name}": cannot open form ${config.formId}: ${openError}`);
+        continue;
+      }
+
+      const currentResponseCount = getResponseCountForConfig(spreadsheet, config, form);
       let shouldClose = false;
-      
+
       // Check response count limit
       if ((config.type === 'count' || config.type === 'both') && 
           currentResponseCount >= config.maxResponses) {
@@ -261,7 +351,7 @@ function checkFormLimits() {
         config.closedAt = now.toISOString();
         
         // Send notification if configured
-        sendFormClosedNotification(config, currentResponseCount);
+        sendFormClosedNotification(config, currentResponseCount, form);
         
         console.log(`Form closed by limiter: ${config.name}`);
       }
@@ -287,60 +377,146 @@ function generatePrefillLinks(config) {
   try {
     const form = getLinkedForm();
     if (!form) {
-      return { success: false, error: 'No linked form found' };
+      return { success: false, error: 'No linked form found for this sheet.' };
     }
-    
+
     const sheet = SpreadsheetApp.getActiveSheet();
     const range = sheet.getRange(config.dataRange);
     const values = range.getValues();
-    const headers = values[0];
-    
-    const links = [];
-    
-    // Get form questions for mapping
-    const formItems = form.getItems();
+
+    if (values.length < 2) {
+      return { success: false, error: 'The data range must include a header row plus at least one data row.' };
+    }
+
+    const headers = values[0].map(header => String(header).trim());
+
+    // Map form questions by title
     const questionMap = {};
-    
-    formItems.forEach(item => {
-      const title = item.getTitle();
-      questionMap[title] = item;
+    form.getItems().forEach(item => {
+      questionMap[String(item.getTitle()).trim()] = item;
     });
-    
-    // Generate links for each row (skip header)
+
+    const unmatchedHeaders = headers.filter(header => header !== '' && !questionMap[header]);
+    if (unmatchedHeaders.length === headers.filter(h => h !== '').length) {
+      return {
+        success: false,
+        error: 'None of the column headers match a question title on the linked form. Headers must match question titles exactly.'
+      };
+    }
+
+    const links = [];
+    const warnings = [];
+
     for (let i = 1; i < values.length; i++) {
       const row = values[i];
-      const prefillUrl = form.getPublishedUrl();
-      const urlParams = [];
-      
-      // Build prefill parameters
+      let response = form.createResponse();
+      let fieldsFilled = 0;
+
       for (let j = 0; j < headers.length; j++) {
-        const questionTitle = headers[j];
+        const item = questionMap[headers[j]];
         const value = row[j];
-        
-        if (questionMap[questionTitle] && value) {
-          const item = questionMap[questionTitle];
-          const entryId = getEntryId(item);
-          
-          if (entryId) {
-            urlParams.push(`entry.${entryId}=${encodeURIComponent(value)}`);
+
+        if (!item || value === '' || value === null || value === undefined) continue;
+
+        try {
+          const itemResponse = buildItemResponse(item, value);
+          if (itemResponse) {
+            response = response.withItemResponse(itemResponse);
+            fieldsFilled++;
           }
+        } catch (itemError) {
+          warnings.push(`Row ${range.getRow() + i}, "${headers[j]}": ${itemError.message || itemError}`);
         }
       }
-      
-      const fullUrl = prefillUrl + (urlParams.length > 0 ? '?' + urlParams.join('&') : '');
-      
+
+      // toPrefilledUrl builds the entry.NNNNNN query string from the real
+      // form item IDs, so the resulting link genuinely prefills the form.
       links.push({
-        rowIndex: i + 1,
+        rowIndex: range.getRow() + i,
         data: row,
-        url: fullUrl,
-        shortUrl: '' // Could integrate with URL shortener
+        url: response.toPrefilledUrl(),
+        fieldsFilled: fieldsFilled
       });
     }
-    
-    return { success: true, links: links };
-    
+
+    return {
+      success: true,
+      links: links,
+      unmatchedHeaders: unmatchedHeaders,
+      warnings: warnings
+    };
+
   } catch (error) {
     console.error('Error generating prefill links:', error);
+    return { success: false, error: error.toString() };
+  }
+}
+
+/**
+ * Converts a column letter (A, Z, AA, ...) to its 1-based column number.
+ * @param {string} letter - Column letter
+ * @return {number} Column number, or 0 if invalid
+ */
+function columnLetterToNumber(letter) {
+  const clean = String(letter || '').trim().toUpperCase();
+  if (!/^[A-Z]+$/.test(clean)) return 0;
+
+  let number = 0;
+  for (let i = 0; i < clean.length; i++) {
+    number = number * 26 + (clean.charCodeAt(i) - 64);
+  }
+  return number;
+}
+
+/**
+ * Generates prefill links and writes them into a column of the active sheet.
+ * @param {Object} config - { dataRange, outputColumn, name }
+ * @return {Object} Result object
+ */
+function generateAndWritePrefillLinks(config) {
+  try {
+    const result = generatePrefillLinks(config);
+    if (!result.success) {
+      return result;
+    }
+
+    const sheet = SpreadsheetApp.getActiveSheet();
+    const dataRange = sheet.getRange(config.dataRange);
+    const column = columnLetterToNumber(config.outputColumn);
+
+    if (!column) {
+      return { success: false, error: 'Enter a valid output column letter (for example, F).' };
+    }
+
+    // One batched write for the header and every generated link.
+    const output = [['Prefill Link']].concat(result.links.map(link => [link.url]));
+    sheet.getRange(dataRange.getRow(), column, output.length, 1).setValues(output);
+
+    // Record the configuration so the feature reports as active.
+    const configs = getPrefillConfigs();
+    const configId = Utilities.getUuid();
+    configs[configId] = {
+      id: configId,
+      name: config.name || 'Prefill Links',
+      dataRange: config.dataRange,
+      outputColumn: config.outputColumn.toUpperCase(),
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      lastGenerated: new Date().toISOString(),
+      linkCount: result.links.length
+    };
+    savePrefillConfigs(configs);
+
+    return {
+      success: true,
+      linkCount: result.links.length,
+      unmatchedHeaders: result.unmatchedHeaders,
+      warnings: result.warnings,
+      sampleUrl: result.links.length ? result.links[0].url : ''
+    };
+
+  } catch (error) {
+    console.error('Error writing prefill links:', error);
     return { success: false, error: error.toString() };
   }
 }
@@ -520,13 +696,17 @@ function createTimeDrivenTrigger() {
 function createSheetChangeTrigger() {
   try {
     const triggers = ScriptApp.getProjectTriggers();
-    const existingTrigger = triggers.find(trigger => 
+    // onSheetChange reads e.range, which only an ON_EDIT trigger supplies, so the
+    // dedup check must look for ON_EDIT too. Checking ON_CHANGE here never matched
+    // and a duplicate trigger was created on every call.
+    const existingTrigger = triggers.find(trigger =>
       trigger.getHandlerFunction() === 'onSheetChange' &&
-      trigger.getEventType() === ScriptApp.EventType.ON_CHANGE
+      trigger.getEventType() === ScriptApp.EventType.ON_EDIT
     );
-    
+
     if (!existingTrigger) {
       ScriptApp.newTrigger('onSheetChange')
+        .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
         .onEdit()
         .create();
     }
@@ -551,7 +731,7 @@ function onSheetChange(e) {
       
       if (!config.isActive) continue;
       
-      const optionsRange = SpreadsheetApp.getActiveSheet().getRange(config.optionsRange);
+      const optionsRange = range.getSheet().getRange(config.optionsRange);
       
       // Check if edit overlaps with options range
       if (rangesOverlap(range, optionsRange)) {
@@ -600,6 +780,25 @@ function getLinkedForm() {
 }
 
 /**
+ * Counts responses for a limiter config without relying on an active sheet.
+ * Prefers the stored response sheet; falls back to the form itself.
+ * @param {Spreadsheet} spreadsheet - The bound spreadsheet
+ * @param {Object} config - Limiter configuration
+ * @param {Form} form - The resolved form
+ * @return {number} Number of responses
+ */
+function getResponseCountForConfig(spreadsheet, config, form) {
+  if (config.responseSheetId !== undefined && config.responseSheetId !== null) {
+    const wanted = Number(config.responseSheetId);
+    const sheet = spreadsheet.getSheets().filter(s => s.getSheetId() === wanted)[0];
+    if (sheet) {
+      return Math.max(0, sheet.getLastRow() - 1); // Subtract header row
+    }
+  }
+  return form.getResponses().length;
+}
+
+/**
  * Get current response count
  * @return {number} Number of responses
  */
@@ -639,20 +838,106 @@ function getFormInfo() {
 }
 
 /**
- * Get entry ID for form item (for prefill URLs)
+ * Builds an ItemResponse for a form item from a sheet value.
+ * Returns null for item types that cannot carry a prefilled answer.
+ * Throws if the value is not acceptable for the item (e.g. not a listed choice).
+ * @param {FormItem} item - Form item
+ * @param {*} value - Value from the sheet
+ * @return {ItemResponse|null}
+ */
+function buildItemResponse(item, value) {
+  const text = (value instanceof Date)
+    ? Utilities.formatDate(value, userTimeZone_(), 'yyyy-MM-dd')
+    : String(value);
+
+  switch (item.getType()) {
+    case FormApp.ItemType.TEXT:
+      return item.asTextItem().createResponse(text);
+    case FormApp.ItemType.PARAGRAPH_TEXT:
+      return item.asParagraphTextItem().createResponse(text);
+    case FormApp.ItemType.MULTIPLE_CHOICE:
+      return item.asMultipleChoiceItem().createResponse(text);
+    case FormApp.ItemType.LIST:
+      return item.asListItem().createResponse(text);
+    case FormApp.ItemType.CHECKBOX:
+      return item.asCheckboxItem().createResponse(
+        text.split(',').map(part => part.trim()).filter(part => part !== '')
+      );
+    case FormApp.ItemType.SCALE:
+      return item.asScaleItem().createResponse(Number(text));
+    case FormApp.ItemType.DATE:
+      return item.asDateItem().createResponse(new Date(value));
+    case FormApp.ItemType.DATETIME:
+      return item.asDateTimeItem().createResponse(new Date(value));
+    case FormApp.ItemType.TIME: {
+      const parts = text.split(':');
+      return item.asTimeItem().createResponse(Number(parts[0]), Number(parts[1] || 0));
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Produces a throwaway but valid answer for an item, used only to make the form
+ * emit that item's entry ID in a prefilled URL.
+ * @param {FormItem} item - Form item
+ * @return {*} A value the item will accept, or null
+ */
+function getProbeValueForItem(item) {
+  switch (item.getType()) {
+    case FormApp.ItemType.TEXT:
+    case FormApp.ItemType.PARAGRAPH_TEXT:
+      return 'x';
+    case FormApp.ItemType.MULTIPLE_CHOICE: {
+      const choices = item.asMultipleChoiceItem().getChoices();
+      return choices.length ? choices[0].getValue() : null;
+    }
+    case FormApp.ItemType.LIST: {
+      const choices = item.asListItem().getChoices();
+      return choices.length ? choices[0].getValue() : null;
+    }
+    case FormApp.ItemType.CHECKBOX: {
+      const choices = item.asCheckboxItem().getChoices();
+      return choices.length ? choices[0].getValue() : null;
+    }
+    case FormApp.ItemType.SCALE:
+      return item.asScaleItem().getLowerBound();
+    case FormApp.ItemType.DATE:
+    case FormApp.ItemType.DATETIME:
+      return new Date();
+    case FormApp.ItemType.TIME:
+      return '12:00';
+    default:
+      return null;
+  }
+}
+
+/**
+ * Get the real entry ID for a form item.
+ *
+ * Apps Script does not expose entry IDs directly, but it does expose
+ * FormResponse.toPrefilledUrl(), whose query string is built from them. So we
+ * create an unsubmitted response containing only this item and read the
+ * entry.NNNNNN parameter back out of the URL.
+ *
  * @param {FormItem} item - Form item
  * @return {string|null} Entry ID
  */
 function getEntryId(item) {
   try {
-    // This is a workaround since Google Apps Script doesn't directly expose entry IDs
-    // We'll need to use the form's viewform URL and inspect parameters
-    const form = item.getParentForm();
-    const formUrl = form.getPublishedUrl();
-    
-    // For now, return a placeholder - in real implementation,
-    // you'd need to inspect the form HTML or use other methods
-    return 'placeholder_entry_id';
+    const probeValue = getProbeValueForItem(item);
+    if (probeValue === null) return null;
+
+    const itemResponse = buildItemResponse(item, probeValue);
+    if (!itemResponse) return null;
+
+    const url = item.getParentForm().createResponse()
+      .withItemResponse(itemResponse)
+      .toPrefilledUrl();
+
+    const match = url.match(/entry\.(\d+)/);
+    return match ? match[1] : null;
   } catch (error) {
     console.error('Error getting entry ID:', error);
     return null;
@@ -689,11 +974,18 @@ function rangesOverlap(range1, range2) {
  * @param {Object} config - Limiter configuration
  * @param {number} responseCount - Final response count
  */
-function sendFormClosedNotification(config, responseCount) {
+function sendFormClosedNotification(config, responseCount, form) {
   try {
-    const form = getLinkedForm();
+    // The form is passed in: this runs from a clock trigger where getLinkedForm()
+    // (which needs an active sheet) would return null.
     if (!form) return;
-    
+
+    const recipient = config.notifyEmail || Session.getActiveUser().getEmail();
+    if (!recipient) {
+      console.error(`Limiter "${config.name}" closed the form but no notification address is known.`);
+      return;
+    }
+
     const subject = `Form Closed: ${form.getTitle()}`;
     const body = `
       Your Google Form has been automatically closed by FormFlow.
@@ -709,9 +1001,9 @@ function sendFormClosedNotification(config, responseCount) {
       ${config.closeDateTime ? `- Close Date/Time: ${new Date(config.closeDateTime).toLocaleString()}` : ''}
     `;
     
-    // Send to form owner (current user)
+    // Send to the address recorded when the limiter was set up
     MailApp.sendEmail({
-      to: Session.getActiveUser().getEmail(),
+      to: recipient,
       subject: subject,
       body: body
     });
@@ -849,4 +1141,102 @@ function getFormFlowData() {
     prefillConfigs: getPrefillConfigs(),
     dynamicOptionConfigs: getDynamicOptionConfigs()
   };
+}
+
+/**
+ * Menu wrapper for testFormulaCopy.
+ *
+ * testFormulaCopy is a sidebar API function: it hands a result object back to
+ * google.script.run. Wired straight to a menu item that object went nowhere,
+ * so clicking "Test Formulas" did nothing the user could see, including
+ * when it failed. This reports the outcome either way.
+ */
+function testFormulaCopyFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var result;
+
+  try {
+    result = testFormulaCopy();
+  } catch (error) {
+    ui.alert('Test Formulas', 'That did not finish: ' + (error && error.message ? error.message : error), ui.ButtonSet.OK);
+    return;
+  }
+
+  // A declined confirmation is the user's own answer, not something to report back at them.
+  if (result && result.cancelled) return;
+
+  if (result && result.success === false) {
+    ui.alert('Test Formulas', String(result.error || result.message || 'That did not complete.'), ui.ButtonSet.OK);
+    return;
+  }
+
+  var note = result && (result.message || result.summary);
+  ui.alert('Test Formulas', String(note || 'Done.'), ui.ButtonSet.OK);
+}
+
+/**
+ * Menu wrapper for checkFormStatus.
+ *
+ * checkFormStatus is a sidebar API function: it hands a result object back to
+ * google.script.run. Wired straight to a menu item that object went nowhere,
+ * so clicking "Check Status" did nothing the user could see, including
+ * when it failed. This reports the outcome either way.
+ */
+function checkFormStatusFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var result;
+
+  try {
+    result = checkFormStatus();
+  } catch (error) {
+    ui.alert('Check Status', 'That did not finish: ' + (error && error.message ? error.message : error), ui.ButtonSet.OK);
+    return;
+  }
+
+  // A declined confirmation is the user's own answer, not something to report back at them.
+  if (result && result.cancelled) return;
+
+  if (result && result.success === false) {
+    ui.alert('Check Status', String(result.error || result.message || 'That did not complete.'), ui.ButtonSet.OK);
+    return;
+  }
+
+  var note = result && (result.message || result.summary);
+  ui.alert('Check Status', String(note || 'Done.'), ui.ButtonSet.OK);
+}
+
+
+/**
+ * The timezone the user is actually looking at.
+ *
+ * Session.getScriptTimeZone() returns whatever the manifest pins, which is one
+ * fixed zone for everyone. Rendering a date with it shows the wrong time to
+ * every user outside that zone, and near midnight the wrong DAY — a wrong
+ * invoice date, a wrong due date. The spreadsheet's own timezone is the one the
+ * user set and the one the sheet displays, so dates are rendered in that.
+ *
+ * The script zone is used only where there is no active spreadsheet at all (an
+ * installable trigger, an API execution), because nothing better exists there.
+ */
+function userTimeZone_() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss) return ss.getSpreadsheetTimeZone();
+  } catch (error) {
+    // no active spreadsheet; fall back below
+  }
+  return Session.getScriptTimeZone();
+}
+
+
+/**
+ * Runs once, the moment the add-on is installed.
+ *
+ * Without this the menu only appears the next time the file is opened, so a
+ * new user installs the add-on, looks at an unchanged spreadsheet, and
+ * reasonably concludes it is broken. onOpen builds the same menu, so this
+ * simply runs it now.
+ */
+function onInstall(e) {
+  onOpen(e);
 }

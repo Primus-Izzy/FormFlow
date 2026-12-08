@@ -16,6 +16,8 @@ This Google Sheets add-on is a collection of powerful utilities designed to enha
 *   **Prefill Link Generator:**
     *   Easily generate pre-filled form URLs from data in a Google Sheet.
     *   This is useful for sending personalized forms to a list of recipients.
+    *   Column headers in the selected range must match the linked form's question titles exactly. Links are built with `FormResponse.toPrefilledUrl()`, so they carry the form's real `entry.<id>` parameters, and they are written back into a column you choose in one batched write.
+    *   Supported question types: short answer, paragraph, multiple choice, dropdown, checkboxes (comma-separated values), linear scale, date, date-time, and time. Other item types are skipped and reported.
 *   **Dynamic Options:**
     *   Dynamically update the options in a multiple-choice, checkbox, or dropdown question from a range in a Google Sheet.
 

@@ -600,7 +600,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Configuration Name</label>
+          <label class="form-label" for="copyDownName">Configuration Name</label>
           <input type="text" class="form-control" id="copyDownName" placeholder="e.g., Grade Calculator" required>
         </div>
 
@@ -612,7 +612,7 @@
                 <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range">
               </div>
               <div class="form-group" style="flex: 0 0 auto;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="addRange()">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addRange()" aria-label="Add range" title="Add range">
                   <i class="fas fa-plus"></i>
                 </button>
               </div>
@@ -646,12 +646,12 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Limiter Name</label>
+          <label class="form-label" for="limiterName">Limiter Name</label>
           <input type="text" class="form-control" id="limiterName" placeholder="e.g., Event Registration Limit" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Limit Type</label>
+          <label class="form-label" for="limitType">Limit Type</label>
           <select class="form-control" id="limitType" onchange="toggleLimitOptions()">
             <option value="count">Response Count</option>
             <option value="datetime">Date & Time</option>
@@ -660,13 +660,13 @@
         </div>
 
         <div class="form-group" id="maxResponsesGroup">
-          <label class="form-label">Maximum Responses</label>
+          <label class="form-label" for="maxResponses">Maximum Responses</label>
           <input type="number" class="form-control" id="maxResponses" placeholder="100" min="1">
           <div class="help-text">Form will close after this many responses</div>
         </div>
 
         <div class="form-group" id="dateTimeGroup" style="display: none;">
-          <label class="form-label">Close Date & Time</label>
+          <label class="form-label" for="closeDateTime">Close Date & Time</label>
           <input type="datetime-local" class="form-control" id="closeDateTime">
           <div class="help-text">Form will close at this date and time</div>
         </div>
@@ -675,6 +675,49 @@
           <button type="button" class="btn btn-outline" onclick="closeModal('limiterModal')">Cancel</button>
           <button type="submit" class="btn">
             <i class="fas fa-check"></i> Setup
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Prefill Generator Modal -->
+  <div id="prefillModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Generate Prefill Links</h3>
+        <button class="close" onclick="closeModal('prefillModal')">&times;</button>
+      </div>
+
+      <form id="prefillForm">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          Column headers in the data range must match the linked form's question titles exactly. One prefilled link is generated per data row.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prefillName">Configuration Name</label>
+          <input type="text" class="form-control" id="prefillName" placeholder="e.g., Invite Links" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prefillDataRange">Data Range (including header row)</label>
+          <input type="text" class="form-control" id="prefillDataRange" placeholder="e.g., A1:D25" required>
+          <div class="help-text">First row must contain the form question titles</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prefillOutputColumn">Write Links To Column</label>
+          <input type="text" class="form-control" id="prefillOutputColumn" placeholder="e.g., F" required>
+          <div class="help-text">Existing values in this column will be overwritten</div>
+        </div>
+
+        <div id="prefillResult"></div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('prefillModal')">Cancel</button>
+          <button type="submit" class="btn">
+            <i class="fas fa-link"></i> Generate
           </button>
         </div>
       </form>
@@ -741,8 +784,8 @@
           </div>
           <div class="status-details">
             Status: ${formInfo.isAcceptingResponses ? 'Accepting responses' : 'Closed'}<br>
-            Responses: ${formInfo.responseCount}<br>
-            <a href="${formInfo.url}" target="_blank" style="color: #4285f4;">View Form</a>
+            Responses: ${escapeHtml(formInfo.responseCount)}<br>
+            <a href="${safeUrl(formInfo.url)}" target="_blank" rel="noopener" style="color: #4285f4;">View Form</a>
           </div>
         `;
         
@@ -800,7 +843,8 @@
           showModal('limiterModal');
           break;
         case 'prefill':
-          // Show prefill modal
+          document.getElementById('prefillResult').innerHTML = '';
+          showModal('prefillModal');
           break;
         case 'dynamic':
           // Show dynamic options modal
@@ -965,6 +1009,47 @@
         .checkFormStatus();
     }
 
+    // Prefill Generator form submission
+    document.getElementById('prefillForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const config = {
+        name: document.getElementById('prefillName').value,
+        dataRange: document.getElementById('prefillDataRange').value,
+        outputColumn: document.getElementById('prefillOutputColumn').value
+      };
+
+      const resultBox = document.getElementById('prefillResult');
+      resultBox.innerHTML = '<div class="alert alert-info">Generating links...</div>';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result.success) {
+            resultBox.innerHTML = '<div class="alert alert-warning">' + escapeHtml(result.error) + '</div>';
+            return;
+          }
+
+          let html = '<div class="alert alert-info">Wrote ' + result.linkCount +
+            ' prefill link(s) to column ' + escapeHtml(config.outputColumn.toUpperCase()) + '.</div>';
+
+          if (result.unmatchedHeaders && result.unmatchedHeaders.length) {
+            html += '<div class="alert alert-warning">No matching form question for: ' +
+              escapeHtml(result.unmatchedHeaders.join(', ')) + '</div>';
+          }
+          if (result.warnings && result.warnings.length) {
+            html += '<div class="alert alert-warning">' +
+              escapeHtml(result.warnings.slice(0, 5).join(' | ')) + '</div>';
+          }
+
+          resultBox.innerHTML = html;
+          loadFormFlowData(); // Refresh feature status
+        })
+        .withFailureHandler(function(error) {
+          resultBox.innerHTML = '<div class="alert alert-warning">' + escapeHtml(String(error)) + '</div>';
+        })
+        .generateAndWritePrefillLinks(config);
+    });
+
     // Modal functions
     function showModal(modalId) {
       document.getElementById(modalId).style.display = 'block';
@@ -975,10 +1060,17 @@
     }
 
     // Utility functions
+    // Escapes quotes too, so the same helper is safe inside attribute values.
     function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // Only http(s) links are rendered, so a stored value cannot become a
+    // javascript: URL.
+    function safeUrl(url) {
+      return /^https?:\/\//i.test(String(url || '')) ? escapeHtml(url) : '#';
     }
 
     function showNotification(message, type) {
