@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>FormFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #333;
+      background: #f8f9fa;
+      line-height: 1.5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 0 0 12px 12px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .container {
+      padding: 0 20px 20px;
+    }
+
+    .form-status {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .form-status.no-form {
+      border-left: 4px solid #ffc107;
+      background: #fff8e1;
+    }
+
+    .form-status.form-connected {
+      border-left: 4px solid #28a745;
+    }
+
+    .form-status.form-closed {
+      border-left: 4px solid #dc3545;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: between;
+      margin-bottom: 10px;
+    }
+
+    .status-icon {
+      margin-right: 10px;
+      font-size: 16px;
+    }
+
+    .status-title {
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .status-details {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #4285f4;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      background: #f8f9fa;
+      padding: 15px;
+      border-bottom: 1px solid #e9ecef;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-header i {
+      color: #4285f4;
+      margin-right: 8px;
+    }
+
+    .section-content {
+      padding: 15px;
+    }
+
+    .feature-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .feature-card {
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 15px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .feature-card:hover {
+      border-color: #4285f4;
+      box-shadow: 0 4px 8px rgba(66, 133, 244, 0.1);
+    }
+
+    .feature-card.active {
+      border-color: #4285f4;
+      background: #f8f9ff;
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      justify-content: between;
+      margin-bottom: 8px;
+    }
+
+    .feature-icon {
+      background: #4285f4;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .feature-info {
+      flex: 1;
+    }
+
+    .feature-title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .feature-description {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.3;
+    }
+
+    .feature-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-inactive {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .btn {
+      background: #4285f4;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn:hover {
+      background: #3367d6;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #4285f4;
+      border: 1px solid #4285f4;
+    }
+
+    .btn-outline:hover {
+      background: #4285f4;
+      color: white;
+    }
+
+    .btn-success {
+      background: #34a853;
+    }
+
+    .btn-success:hover {
+      background: #2e7d3d;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      width: 90%;
+      max-width: 500px;
+      margin: 50px auto;
+      border-radius: 12px;
+      padding: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #999;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close:hover {
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: #333;
+      font-size: 13px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #4285f4;
+      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .config-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .config-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .config-info {
+      flex: 1;
+    }
+
+    .config-name {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .config-details {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .spinner {
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #4285f4;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+
+    .alert-warning {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+    }
+
+    .alert-info {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-actions .btn {
+      width: auto;
+      flex: 1;
+      min-width: 120px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><i class="fas fa-magic"></i> FormFlow</h1>
+    <p>The Swiss Army knife for Google Forms</p>
+  </div>
+
+  <div class="container">
+    <!-- Form Status -->
+    <div id="formStatus" class="form-status">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Checking form connection...</div>
+      </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div id="statsSection" class="stats-grid" style="display: none;">
+      <div class="stat-card">
+        <div class="stat-value" id="responseCount">0</div>
+        <div class="stat-label">Responses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="activeFeatures">0</div>
+        <div class="stat-label">Active Features</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section">
+      <div class="section-header">
+        <span><i class="fas fa-bolt"></i> Quick Actions</span>
+      </div>
+      <div class="section-content">
+        <div class="quick-actions">
+          <button class="btn btn-success" onclick="testFormulaCopy()">
+            <i class="fas fa-play"></i> Test Formulas
+          </button>
+          <button class="btn btn-outline" onclick="checkFormStatus()">
+            <i class="fas fa-check-circle"></i> Check Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="section">
+      <div class="section-header">
+        <span><i class="fas fa-tools"></i> Features</span>
+      </div>
+      <div class="section-content">
+        <div class="feature-grid">
+          <!-- Copy Down Formulas -->
+          <div class="feature-card" onclick="showFeatureConfig('copyDown')">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <i class="fas fa-copy"></i>
+              </div>
+              <div class="feature-info">
+                <div class="feature-title">Copy Down Formulas</div>
+                <div class="feature-description">Automatically copy formulas to new response rows</div>
+              </div>
+              <span class="feature-status status-inactive" id="copyDownStatus">Inactive</span>
+            </div>
+          </div>
+
+          <!-- Form Limiter -->
+          <div class="feature-card" onclick="showFeatureConfig('limiter')">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <i class="fas fa-stop-circle"></i>
+              </div>
+              <div class="feature-info">
+                <div class="feature-title">Form Limiter</div>
+                <div class="feature-description">Close form after max responses or at specific time</div>
+              </div>
+              <span class="feature-status status-inactive" id="limiterStatus">Inactive</span>
+            </div>
+          </div>
+
+          <!-- Prefill Generator -->
+          <div class="feature-card" onclick="showFeatureConfig('prefill')">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <i class="fas fa-link"></i>
+              </div>
+              <div class="feature-info">
+                <div class="feature-title">Prefill Generator</div>
+                <div class="feature-description">Generate personalized form links from sheet data</div>
+              </div>
+              <span class="feature-status status-inactive" id="prefillStatus">Inactive</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Options -->
+          <div class="feature-card" onclick="showFeatureConfig('dynamic')">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <i class="fas fa-list"></i>
+              </div>
+              <div class="feature-info">
+                <div class="feature-title">Dynamic Options</div>
+                <div class="feature-description">Update form choices from sheet ranges</div>
+              </div>
+              <span class="feature-status status-inactive" id="dynamicStatus">Inactive</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section">
+      <div class="section-header">
+        <span><i class="fas fa-history"></i> Recent Activity</span>
+      </div>
+      <div class="section-content">
+        <div id="recentActivity">
+          <div class="empty-state">
+            <i class="fas fa-clock"></i>
+            <p>No recent activity</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Down Formula Modal -->
+  <div id="copyDownModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Setup Copy Down Formulas</h3>
+        <button class="close" onclick="closeModal('copyDownModal')">&times;</button>
+      </div>
+      
+      <form id="copyDownForm">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          Configure ranges that contain formulas to be copied down to new response rows.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Configuration Name</label>
+          <input type="text" class="form-control" id="copyDownName" placeholder="e.g., Grade Calculator" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Formula Ranges</label>
+          <div id="rangeList">
+            <div class="form-row">
+              <div class="form-group">
+                <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range">
+              </div>
+              <div class="form-group" style="flex: 0 0 auto;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addRange()">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="help-text">Enter ranges containing formulas (e.g., H2:I2 for columns H and I)</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('copyDownModal')">Cancel</button>
+          <button type="submit" class="btn">
+            <i class="fas fa-check"></i> Setup
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Form Limiter Modal -->
+  <div id="limiterModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Setup Form Limiter</h3>
+        <button class="close" onclick="closeModal('limiterModal')">&times;</button>
+      </div>
+      
+      <form id="limiterForm">
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          This will automatically close your form when conditions are met.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Limiter Name</label>
+          <input type="text" class="form-control" id="limiterName" placeholder="e.g., Event Registration Limit" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Limit Type</label>
+          <select class="form-control" id="limitType" onchange="toggleLimitOptions()">
+            <option value="count">Response Count</option>
+            <option value="datetime">Date & Time</option>
+            <option value="both">Both Count & Date/Time</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="maxResponsesGroup">
+          <label class="form-label">Maximum Responses</label>
+          <input type="number" class="form-control" id="maxResponses" placeholder="100" min="1">
+          <div class="help-text">Form will close after this many responses</div>
+        </div>
+
+        <div class="form-group" id="dateTimeGroup" style="display: none;">
+          <label class="form-label">Close Date & Time</label>
+          <input type="datetime-local" class="form-control" id="closeDateTime">
+          <div class="help-text">Form will close at this date and time</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('limiterModal')">Cancel</button>
+          <button type="submit" class="btn">
+            <i class="fas fa-check"></i> Setup
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Other modals would go here -->
+
+  <script>
+    let formFlowData = {};
+
+    // Initialize the interface
+    document.addEventListener('DOMContentLoaded', function() {
+      loadFormFlowData();
+    });
+
+    // Load all FormFlow data
+    function loadFormFlowData() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          formFlowData = data;
+          updateInterface();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Error loading FormFlow data:', error);
+          showError('Failed to load FormFlow data');
+        })
+        .getFormFlowData();
+    }
+
+    // Update interface with loaded data
+    function updateInterface() {
+      updateFormStatus();
+      updateStats();
+      updateFeatureStatus();
+    }
+
+    // Update form status display
+    function updateFormStatus() {
+      const statusDiv = document.getElementById('formStatus');
+      const formInfo = formFlowData.formInfo;
+
+      if (!formInfo.hasForm) {
+        statusDiv.className = 'form-status no-form';
+        statusDiv.innerHTML = `
+          <div class="status-header">
+            <i class="fas fa-exclamation-triangle status-icon" style="color: #ffc107;"></i>
+            <div class="status-title">No Form Connected</div>
+          </div>
+          <div class="status-details">
+            This spreadsheet is not connected to a Google Form. Please connect a form to use FormFlow features.
+          </div>
+        `;
+      } else {
+        const statusClass = formInfo.isAcceptingResponses ? 'form-connected' : 'form-closed';
+        const statusIcon = formInfo.isAcceptingResponses ? 'fa-check-circle' : 'fa-times-circle';
+        const statusColor = formInfo.isAcceptingResponses ? '#28a745' : '#dc3545';
+        
+        statusDiv.className = `form-status ${statusClass}`;
+        statusDiv.innerHTML = `
+          <div class="status-header">
+            <i class="fas ${statusIcon} status-icon" style="color: ${statusColor};"></i>
+            <div class="status-title">${escapeHtml(formInfo.title)}</div>
+          </div>
+          <div class="status-details">
+            Status: ${formInfo.isAcceptingResponses ? 'Accepting responses' : 'Closed'}<br>
+            Responses: ${formInfo.responseCount}<br>
+            <a href="${formInfo.url}" target="_blank" style="color: #4285f4;">View Form</a>
+          </div>
+        `;
+        
+        // Show stats section if form is connected
+        document.getElementById('statsSection').style.display = 'grid';
+      }
+    }
+
+    // Update stats
+    function updateStats() {
+      const formInfo = formFlowData.formInfo;
+      const analytics = formFlowData.analytics;
+      
+      document.getElementById('responseCount').textContent = formInfo.responseCount || 0;
+      
+      // Count active features
+      let activeFeatures = 0;
+      if (Object.keys(formFlowData.formulaConfigs).length > 0) activeFeatures++;
+      if (Object.keys(formFlowData.limiterConfigs).length > 0) activeFeatures++;
+      if (Object.keys(formFlowData.prefillConfigs).length > 0) activeFeatures++;
+      if (Object.keys(formFlowData.dynamicOptionConfigs).length > 0) activeFeatures++;
+      
+      document.getElementById('activeFeatures').textContent = activeFeatures;
+    }
+
+    // Update feature status indicators
+    function updateFeatureStatus() {
+      updateFeatureStatusBadge('copyDown', formFlowData.formulaConfigs);
+      updateFeatureStatusBadge('limiter', formFlowData.limiterConfigs);
+      updateFeatureStatusBadge('prefill', formFlowData.prefillConfigs);
+      updateFeatureStatusBadge('dynamic', formFlowData.dynamicOptionConfigs);
+    }
+
+    // Update individual feature status badge
+    function updateFeatureStatusBadge(featureId, configs) {
+      const badge = document.getElementById(featureId + 'Status');
+      const activeConfigs = Object.values(configs).filter(config => config.isActive);
+      
+      if (activeConfigs.length > 0) {
+        badge.className = 'feature-status status-active';
+        badge.textContent = `Active (${activeConfigs.length})`;
+      } else {
+        badge.className = 'feature-status status-inactive';
+        badge.textContent = 'Inactive';
+      }
+    }
+
+    // Show feature configuration modal
+    function showFeatureConfig(featureType) {
+      switch (featureType) {
+        case 'copyDown':
+          showModal('copyDownModal');
+          break;
+        case 'limiter':
+          showModal('limiterModal');
+          break;
+        case 'prefill':
+          // Show prefill modal
+          break;
+        case 'dynamic':
+          // Show dynamic options modal
+          break;
+      }
+    }
+
+    // Copy Down Formula form submission
+    document.getElementById('copyDownForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('copyDownName').value;
+      const rangeInputs = document.querySelectorAll('#rangeList input[name="range"]');
+      const ranges = Array.from(rangeInputs).map(input => ({ range: input.value })).filter(r => r.range);
+      
+      if (ranges.length === 0) {
+        alert('Please add at least one formula range');
+        return;
+      }
+      
+      const config = { name, ranges };
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            closeModal('copyDownModal');
+            loadFormFlowData(); // Refresh data
+            showNotification('Copy Down Formulas configured successfully!', 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error configuring Copy Down: ' + error, 'error');
+        })
+        .setupFormulaCopyDown(config);
+    });
+
+    // Form Limiter form submission
+    document.getElementById('limiterForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('limiterName').value;
+      const type = document.getElementById('limitType').value;
+      const maxResponses = parseInt(document.getElementById('maxResponses').value);
+      const closeDateTime = document.getElementById('closeDateTime').value;
+      
+      const config = { name, type };
+      
+      if (type === 'count' || type === 'both') {
+        if (!maxResponses || maxResponses < 1) {
+          alert('Please enter a valid maximum response count');
+          return;
+        }
+        config.maxResponses = maxResponses;
+      }
+      
+      if (type === 'datetime' || type === 'both') {
+        if (!closeDateTime) {
+          alert('Please select a close date and time');
+          return;
+        }
+        config.closeDateTime = closeDateTime;
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            closeModal('limiterModal');
+            loadFormFlowData(); // Refresh data
+            showNotification('Form Limiter configured successfully!', 'success');
+          } else {
+            showNotification('Error: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error configuring Form Limiter: ' + error, 'error');
+        })
+        .setupFormLimiter(config);
+    });
+
+    // Toggle limit options based on type
+    function toggleLimitOptions() {
+      const type = document.getElementById('limitType').value;
+      const maxResponsesGroup = document.getElementById('maxResponsesGroup');
+      const dateTimeGroup = document.getElementById('dateTimeGroup');
+      
+      if (type === 'count' || type === 'both') {
+        maxResponsesGroup.style.display = 'block';
+        document.getElementById('maxResponses').required = true;
+      } else {
+        maxResponsesGroup.style.display = 'none';
+        document.getElementById('maxResponses').required = false;
+      }
+      
+      if (type === 'datetime' || type === 'both') {
+        dateTimeGroup.style.display = 'block';
+        document.getElementById('closeDateTime').required = true;
+      } else {
+        dateTimeGroup.style.display = 'none';
+        document.getElementById('closeDateTime').required = false;
+      }
+    }
+
+    // Add range input for copy down formulas
+    function addRange() {
+      const rangeList = document.getElementById('rangeList');
+      const newRange = document.createElement('div');
+      newRange.className = 'form-row';
+      newRange.innerHTML = `
+        <div class="form-group">
+          <input type="text" class="form-control" placeholder="e.g., H2:I2" name="range">
+        </div>
+        <div class="form-group" style="flex: 0 0 auto;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="removeRange(this)">
+            <i class="fas fa-minus"></i>
+          </button>
+        </div>
+      `;
+      rangeList.appendChild(newRange);
+    }
+
+    // Remove range input
+    function removeRange(button) {
+      button.closest('.form-row').remove();
+    }
+
+    // Test formula copy
+    function testFormulaCopy() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showNotification('Formula copy test completed successfully!', 'success');
+          } else {
+            showNotification('Error testing formula copy: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error testing formula copy: ' + error, 'error');
+        })
+        .testFormulaCopy();
+    }
+
+    // Check form status
+    function checkFormStatus() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            let message = `Form: ${result.formTitle}\n`;
+            message += `Status: ${result.isAcceptingResponses ? 'Open' : 'Closed'}\n`;
+            message += `Responses: ${result.responseCount}\n`;
+            message += `Active Limiters: ${result.limiters.length}`;
+            
+            alert(message);
+          } else {
+            showNotification('Error checking form status: ' + result.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showNotification('Error checking form status: ' + error, 'error');
+        })
+        .checkFormStatus();
+    }
+
+    // Modal functions
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Utility functions
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showNotification(message, type) {
+      alert(message); // Simple implementation - could be enhanced
+    }
+
+    function showError(message) {
+      console.error(message);
+      alert('Error: ' + message);
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modals = document.querySelectorAll('.modal');
+      modals.forEach(function(modal) {
+        if (event.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+    };
+  </script>
+</body>
+</html>
