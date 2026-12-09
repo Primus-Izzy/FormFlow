@@ -12,7 +12,7 @@ Check the classification Google shows for each scope on the consent screen's Dat
 
 ## 1. Prepare your computer (once)
 
-1. Install [Node.js](https://nodejs.org) 20 or later and [Git](https://git-scm.com).
+1. Install [Node.js](https://nodejs.org) 22 or later and [Git](https://git-scm.com).
 2. Turn on the Apps Script API for your Google account: <https://script.google.com/home/usersettings>.
 3. In this folder: `npm install`, then `npm run deploy -- login` (opens a browser to sign in).
 
@@ -31,8 +31,10 @@ written for FormFlow and served by GitHub Pages:
 They are published from the `Primus-Izzy.github.io` repository (Settings > Pages > Deploy from
 branch `main`, folder `/`). For the OAuth consent screen, Google must see that you own the domain:
 in [Google Search Console](https://search.google.com/search-console) add the URL-prefix property
-`https://primus-izzy.github.io/`, choose *HTML file* verification, commit the downloaded file to the root of the
-`Primus-Izzy.github.io` repository, and press Verify. One verification covers all add-ons.
+`https://primus-izzy.github.io/`, choose *HTML file* verification, and put the downloaded file in `publish/site-extra/` of
+the GSheet-Addons repository (the website is rebuilt from that repository each time it is published,
+so a file committed straight to `Primus-Izzy.github.io` would be removed). Once the website has been
+published again with the file, press Verify. One verification covers all add-ons.
 
 ## 3. Create the Apps Script project
 
@@ -120,7 +122,7 @@ Copy Down Formulas: type your formulas once in row 2 next to the answers and For
 
 Form Limiter: close the form after a number of responses, at a date and time in the spreadsheet's time zone, or whichever comes first. Choose the message people see when it is closed, get an email when it closes and an optional early warning, and reopen it from the sidebar.
 
-Prefill Generator: turn a list of people into personal prefilled form links, one per row, written to a Prefilled Link column. Dynamic Options keeps multiple-choice, checkbox and dropdown questions in sync with a sheet range.
+Prefill Generator: turn a list of people into personal prefilled form links, one per row, written to a Prefilled Link column or to the column you choose; use the whole sheet, a data range or only the selected rows. Dynamic Options keeps multiple-choice, checkbox and dropdown questions in sync with a sheet range.
 
 A dashboard shows responses per day and weekday from the response sheet, and the sidebar lists your rules and recent activity. Everything runs in your Google account: no external servers, no tracking.
 
@@ -129,7 +131,7 @@ Features:
 - Fill existing response rows that are missing the formulas
 - Close a form after a number of responses, at a date and time, or both
 - Custom message when the form is closed, email when it closes, optional early warning
-- Prefilled form links for every row of a sheet, or for selected rows
+- Prefilled form links for a whole sheet, a data range or the selected rows, written to the column you choose
 - Sync multiple-choice, checkbox and dropdown options from a sheet range
 - Response analytics: today, last 7 and 30 days, daily and weekday charts
 - Settings, help with formula templates, rule lists and an activity log in the sidebar
@@ -137,11 +139,11 @@ Features:
 How to use:
 1. Link your Google Form to a spreadsheet: in Google Forms open Responses and click Link to Sheets.
 2. In the spreadsheet choose Extensions > FormFlow > Open FormFlow.
-3. To copy formulas, type them in row 2 next to the answers, select them and choose Formula Tools > Set Up Copy Down.
-4. To limit responses, choose Form Limiter > Set Up Limits and enter a response count, a closing time or both.
-5. To create prefilled links, put question titles in row 1 of a sheet with one person per row and choose Prefill Generator > Bulk Generate for All Rows.
+3. To copy formulas, type them in row 2 next to the answers, select them and choose Formula Tools > Setup Copy Down.
+4. To limit responses, choose Form Limiter > Setup Limits and enter a response count, a closing time or both.
+5. To create prefilled links, put question titles in the first row of a block of cells with one person per row, choose Generate Prefill Links, pick the sheet and click Generate Links (optionally with a data range and an output column).
 6. To sync choices, open Dynamic Options in the sidebar, pick a question and enter the range that holds the options.
-7. Open Analytics Dashboard to see response trends, and Settings to choose where notifications go.
+7. Open Analytics Summary to see response trends, and Settings to choose where notifications go.
 
 FormFlow is free and open source: https://github.com/Primus-Izzy/FormFlow
 ```
